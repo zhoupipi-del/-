@@ -1,0 +1,34 @@
+name: Frontend
+
+on:
+  push:
+    branches: [main]
+    # 改了后端的进程表规格 / 用例集，前端也要重跑契约测试
+    paths: ["frontend/**", "backend/rencai-plan-api/shared/**", ".github/workflows/frontend.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["frontend/**", "backend/rencai-plan-api/shared/**", ".github/workflows/frontend.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/rencai-plan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/rencai-plan/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      # 含 schedule.contract.test.ts：和后端读同一份 shared/schedule-corpus.json
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build

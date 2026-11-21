@@ -1,0 +1,1242 @@
+{
+ "$comment": "由 scripts/build_schedule_corpus.py 生成。前后端测试都读它。",
+ "version": 1,
+ "cases": [
+  {
+   "input": "0",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 0,
+    "weekCount": 0,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "0"
+  },
+  {
+   "input": "0.5+※\n（10-17）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 0.5,
+    "marks": "※",
+    "startWeek": 10,
+    "endWeek": 17,
+    "weeks": null,
+    "weekCount": 8,
+    "computedHours": 4.0,
+    "isEmpty": false
+   },
+   "formatted": "0.5+※（10-17）"
+  },
+  {
+   "input": "0.5+※\n（2-17）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 0.5,
+    "marks": "※",
+    "startWeek": 2,
+    "endWeek": 17,
+    "weeks": null,
+    "weekCount": 16,
+    "computedHours": 8.0,
+    "isEmpty": false
+   },
+   "formatted": "0.5+※（2-17）"
+  },
+  {
+   "input": "0.5+※（2-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 0.5,
+    "marks": "※",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 9.0,
+    "isEmpty": false
+   },
+   "formatted": "0.5+※（2-19）"
+  },
+  {
+   "input": "1",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 1,
+    "weekCount": 1,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "1"
+  },
+  {
+   "input": "1\n（2-17）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 1.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 17,
+    "weeks": null,
+    "weekCount": 16,
+    "computedHours": 16.0,
+    "isEmpty": false
+   },
+   "formatted": "1（2-17）"
+  },
+  {
+   "input": "1\n（2-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 1.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 18.0,
+    "isEmpty": false
+   },
+   "formatted": "1（2-19）"
+  },
+  {
+   "input": "1  （2-17）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 1.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 17,
+    "weeks": null,
+    "weekCount": 16,
+    "computedHours": 16.0,
+    "isEmpty": false
+   },
+   "formatted": "1（2-17）"
+  },
+  {
+   "input": "1+※（5-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 1.0,
+    "marks": "※",
+    "startWeek": 5,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 15,
+    "computedHours": 15.0,
+    "isEmpty": false
+   },
+   "formatted": "1+※（5-19）"
+  },
+  {
+   "input": "10",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 10,
+    "weekCount": 10,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "10"
+  },
+  {
+   "input": "12",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 12,
+    "weekCount": 12,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "12"
+  },
+  {
+   "input": "14",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 14,
+    "weekCount": 14,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "14"
+  },
+  {
+   "input": "15",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 15,
+    "weekCount": 15,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "15"
+  },
+  {
+   "input": "16",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 16,
+    "weekCount": 16,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "16"
+  },
+  {
+   "input": "18",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 18,
+    "weekCount": 18,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "18"
+  },
+  {
+   "input": "2",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 2,
+    "weekCount": 2,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "2"
+  },
+  {
+   "input": "2\n（12-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 12,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 8,
+    "computedHours": 16.0,
+    "isEmpty": false
+   },
+   "formatted": "2（12-19）"
+  },
+  {
+   "input": "2\n（15-18）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 15,
+    "endWeek": 18,
+    "weeks": null,
+    "weekCount": 4,
+    "computedHours": 8.0,
+    "isEmpty": false
+   },
+   "formatted": "2（15-18）"
+  },
+  {
+   "input": "2\n（16-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 16,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 4,
+    "computedHours": 8.0,
+    "isEmpty": false
+   },
+   "formatted": "2（16-19）"
+  },
+  {
+   "input": "2\n（2-11）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 11,
+    "weeks": null,
+    "weekCount": 10,
+    "computedHours": 20.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-11）"
+  },
+  {
+   "input": "2\n（2-15）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 15,
+    "weeks": null,
+    "weekCount": 14,
+    "computedHours": 28.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-15）"
+  },
+  {
+   "input": "2\n（2-17）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 17,
+    "weeks": null,
+    "weekCount": 16,
+    "computedHours": 32.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-17）"
+  },
+  {
+   "input": "2\n（2-18）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 18,
+    "weeks": null,
+    "weekCount": 17,
+    "computedHours": 34.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-18）"
+  },
+  {
+   "input": "2\n（2-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-19）"
+  },
+  {
+   "input": "2\n（2-7）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 7,
+    "weeks": null,
+    "weekCount": 6,
+    "computedHours": 12.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-7）"
+  },
+  {
+   "input": "2\n（5-12）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 5,
+    "endWeek": 12,
+    "weeks": null,
+    "weekCount": 8,
+    "computedHours": 16.0,
+    "isEmpty": false
+   },
+   "formatted": "2（5-12）"
+  },
+  {
+   "input": "2\n（5-18）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 5,
+    "endWeek": 18,
+    "weeks": null,
+    "weekCount": 14,
+    "computedHours": 28.0,
+    "isEmpty": false
+   },
+   "formatted": "2（5-18）"
+  },
+  {
+   "input": "2\n（5-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 5,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 15,
+    "computedHours": 30.0,
+    "isEmpty": false
+   },
+   "formatted": "2（5-19）"
+  },
+  {
+   "input": "2\n（6-13）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 6,
+    "endWeek": 13,
+    "weeks": null,
+    "weekCount": 8,
+    "computedHours": 16.0,
+    "isEmpty": false
+   },
+   "formatted": "2（6-13）"
+  },
+  {
+   "input": "2\n（6-15）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 6,
+    "endWeek": 15,
+    "weeks": null,
+    "weekCount": 10,
+    "computedHours": 20.0,
+    "isEmpty": false
+   },
+   "formatted": "2（6-15）"
+  },
+  {
+   "input": "2+※\n（2-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "※",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2+※（2-19）"
+  },
+  {
+   "input": "2+※\n（2-6）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "※",
+    "startWeek": 2,
+    "endWeek": 6,
+    "weeks": null,
+    "weekCount": 5,
+    "computedHours": 10.0,
+    "isEmpty": false
+   },
+   "formatted": "2+※（2-6）"
+  },
+  {
+   "input": "2+※\n（5-7）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "※",
+    "startWeek": 5,
+    "endWeek": 7,
+    "weeks": null,
+    "weekCount": 3,
+    "computedHours": 6.0,
+    "isEmpty": false
+   },
+   "formatted": "2+※（5-7）"
+  },
+  {
+   "input": "2+△\n（2-10）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "△",
+    "startWeek": 2,
+    "endWeek": 10,
+    "weeks": null,
+    "weekCount": 9,
+    "computedHours": 18.0,
+    "isEmpty": false
+   },
+   "formatted": "2+△（2-10）"
+  },
+  {
+   "input": "2+△\n（2-9）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "△",
+    "startWeek": 2,
+    "endWeek": 9,
+    "weeks": null,
+    "weekCount": 8,
+    "computedHours": 16.0,
+    "isEmpty": false
+   },
+   "formatted": "2+△（2-9）"
+  },
+  {
+   "input": "20",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 20,
+    "weekCount": 20,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "20"
+  },
+  {
+   "input": "22",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 22,
+    "weekCount": 22,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "22"
+  },
+  {
+   "input": "23",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 23,
+    "weekCount": 23,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "23"
+  },
+  {
+   "input": "24",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 24,
+    "weekCount": 24,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "24"
+  },
+  {
+   "input": "25",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 25,
+    "weekCount": 25,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "25"
+  },
+  {
+   "input": "29",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 29,
+    "weekCount": 29,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "29"
+  },
+  {
+   "input": "2※\n（2-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "※",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2+※（2-19）"
+  },
+  {
+   "input": "3\n（2-18）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 3.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 18,
+    "weeks": null,
+    "weekCount": 17,
+    "computedHours": 51.0,
+    "isEmpty": false
+   },
+   "formatted": "3（2-18）"
+  },
+  {
+   "input": "3\n（5-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 3.0,
+    "marks": "",
+    "startWeek": 5,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 15,
+    "computedHours": 45.0,
+    "isEmpty": false
+   },
+   "formatted": "3（5-19）"
+  },
+  {
+   "input": "4",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 4,
+    "weekCount": 4,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "4"
+  },
+  {
+   "input": "4\n（11-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 4.0,
+    "marks": "",
+    "startWeek": 11,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 9,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "4（11-19）"
+  },
+  {
+   "input": "4\n（2-10）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 4.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 10,
+    "weeks": null,
+    "weekCount": 9,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "4（2-10）"
+  },
+  {
+   "input": "4\n（2-11）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 4.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 11,
+    "weeks": null,
+    "weekCount": 10,
+    "computedHours": 40.0,
+    "isEmpty": false
+   },
+   "formatted": "4（2-11）"
+  },
+  {
+   "input": "4\n（2-19）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 4.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 72.0,
+    "isEmpty": false
+   },
+   "formatted": "4（2-19）"
+  },
+  {
+   "input": "4\n（5-18）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 4.0,
+    "marks": "",
+    "startWeek": 5,
+    "endWeek": 18,
+    "weeks": null,
+    "weekCount": 14,
+    "computedHours": 56.0,
+    "isEmpty": false
+   },
+   "formatted": "4（5-18）"
+  },
+  {
+   "input": "5",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 5,
+    "weekCount": 5,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "5"
+  },
+  {
+   "input": "6",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 6,
+    "weekCount": 6,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "6"
+  },
+  {
+   "input": "6\n（2-11）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 6.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 11,
+    "weeks": null,
+    "weekCount": 10,
+    "computedHours": 60.0,
+    "isEmpty": false
+   },
+   "formatted": "6（2-11）"
+  },
+  {
+   "input": "7",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 7,
+    "weekCount": 7,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "7"
+  },
+  {
+   "input": "8",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": 8,
+    "weekCount": 8,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "8"
+  },
+  {
+   "input": "8\n（2-10）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 8.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 10,
+    "weeks": null,
+    "weekCount": 9,
+    "computedHours": 72.0,
+    "isEmpty": false
+   },
+   "formatted": "8（2-10）"
+  },
+  {
+   "input": "※\n（10-17）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "※",
+    "startWeek": 10,
+    "endWeek": 17,
+    "weeks": null,
+    "weekCount": 8,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "※（10-17）"
+  },
+  {
+   "input": "※\n（2-5）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "※",
+    "startWeek": 2,
+    "endWeek": 5,
+    "weeks": null,
+    "weekCount": 4,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "※（2-5）"
+  },
+  {
+   "input": "※\n（2-9）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "※",
+    "startWeek": 2,
+    "endWeek": 9,
+    "weeks": null,
+    "weekCount": 8,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "※（2-9）"
+  },
+  {
+   "input": "※\n（5-12）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "※",
+    "startWeek": 5,
+    "endWeek": 12,
+    "weeks": null,
+    "weekCount": 8,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "※（5-12）"
+  },
+  {
+   "input": "△",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "△",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": null,
+    "weekCount": 0,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "△"
+  },
+  {
+   "input": "（2-3）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 3,
+    "weeks": null,
+    "weekCount": 2,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "（2-3）"
+  },
+  {
+   "input": "（4）",
+   "real": true,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": 4,
+    "endWeek": 4,
+    "weeks": null,
+    "weekCount": 1,
+    "computedHours": 0.0,
+    "isEmpty": false
+   },
+   "formatted": "（4）"
+  },
+  {
+   "input": "",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": null,
+    "weekCount": 0,
+    "computedHours": 0.0,
+    "isEmpty": true
+   },
+   "formatted": ""
+  },
+  {
+   "input": "   ",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": null,
+    "marks": "",
+    "startWeek": null,
+    "endWeek": null,
+    "weeks": null,
+    "weekCount": 0,
+    "computedHours": 0.0,
+    "isEmpty": true
+   },
+   "formatted": ""
+  },
+  {
+   "input": "2(2-19)",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-19）"
+  },
+  {
+   "input": "2（2-19）",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-19）"
+  },
+  {
+   "input": "2（2—19）",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-19）"
+  },
+  {
+   "input": "2（2~19）",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-19）"
+  },
+  {
+   "input": "2＋※（2-19）",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "※",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2+※（2-19）"
+  },
+  {
+   "input": "2•（2-19）",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "●",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2+●（2-19）"
+  },
+  {
+   "input": "2▲（2-19）",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "△",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2+△（2-19）"
+  },
+  {
+   "input": "　2（2-19）　",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 2,
+    "endWeek": 19,
+    "weeks": null,
+    "weekCount": 18,
+    "computedHours": 36.0,
+    "isEmpty": false
+   },
+   "formatted": "2（2-19）"
+  },
+  {
+   "input": "2（30）",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 30,
+    "endWeek": 30,
+    "weeks": null,
+    "weekCount": 1,
+    "computedHours": 2.0,
+    "isEmpty": false
+   },
+   "formatted": "2（30）"
+  },
+  {
+   "input": "2（1）",
+   "real": false,
+   "error": false,
+   "parsed": {
+    "weeklyHours": 2.0,
+    "marks": "",
+    "startWeek": 1,
+    "endWeek": 1,
+    "weeks": null,
+    "weekCount": 1,
+    "computedHours": 2.0,
+    "isEmpty": false
+   },
+   "formatted": "2（1）"
+  },
+  {
+   "input": "2（0-19）",
+   "real": false,
+   "error": true,
+   "$why": "周次要在 1–30 之间：'2（0-19）'"
+  },
+  {
+   "input": "2（2-31）",
+   "real": false,
+   "error": true,
+   "$why": "周次要在 1–30 之间：'2（2-31）'"
+  },
+  {
+   "input": "2（19-2）",
+   "real": false,
+   "error": true,
+   "$why": "止周小于起周：'2（19-2）'"
+  },
+  {
+   "input": "2（abc）",
+   "real": false,
+   "error": true,
+   "$why": "看不懂的周次：'2（abc）'"
+  },
+  {
+   "input": "abc",
+   "real": false,
+   "error": true,
+   "$why": "看不懂的单元格：'abc'"
+  },
+  {
+   "input": "2（2-19）x",
+   "real": false,
+   "error": true,
+   "$why": "看不懂的单元格：'2（2-19）x'"
+  }
+ ]
+}

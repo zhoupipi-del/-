@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+.venv/
+.ci-venv/
+uploads/
+ci-uploads/
+
+# 学校的真实方案样本：涉及真实人名，不进仓库。
+# 放进去就会自动启用 8 个 roundtrip 测试，见 README。
+tests/fixtures/

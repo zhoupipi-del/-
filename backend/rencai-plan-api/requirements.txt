@@ -1,0 +1,14 @@
+fastapi==0.162.0
+uvicorn[standard]==0.54.0
+sqlalchemy==2.1.8
+pydantic==2.13.5
+psycopg[binary]==3.2.3        # 生产用 PostgreSQL
+alembic==1.14.0               # 后续加迁移时用
+bcrypt==5.0.0                 # 密码 hash（passlib 已停更且与 bcrypt 5 不兼容）
+python-multipart==0.0.20      # 配套材料上传
+python-docx==1.2.0            # Word 导出：填学校官方模板
+
+# 测试
+pytest==9.1.1
+httpx==0.28.1
+httpx2==2.13.1                # starlette 的 TestClient 已弃用 httpx，不装它会告警

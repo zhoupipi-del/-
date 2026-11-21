@@ -1,0 +1,50 @@
+name: Backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/rencai-plan-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: backend/rencai-plan-api/requirements.txt
+
+      # 装 requirements.txt 里钉死的版本，不是开发机上碰巧有的那些
+      - name: 按 requirements.txt 装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: 确认装到的版本和 pin 一致
+        run: pip check && pip freeze | sort
+
+      # 常量从 shared/schedule-spec.json 生成到前后端两份源码里；手改了任一边这步就红
+      - name: 进程表常量与 spec 一致（前后端）
+        run: python3 scripts/sync_schedule_spec.py --check
+
+      - name: 跑测试
+        env:
+          BCRYPT_ROUNDS: "4"
+          AUTO_CREATE_TABLES: "1"
+          SECRET_KEY: "ci-only-not-for-prod"
+        run: pytest -q
+
+      # 迁移必须能在干净库上跑通
+      - name: 跑迁移
+        env: { DATABASE_URL: "sqlite:///./ci.db", SECRET_KEY: ci-only }
+        run: alembic upgrade head
+      - name: 种子数据也要能灌进去
+        env: { DATABASE_URL: "sqlite:///./ci.db", SECRET_KEY: ci-only, UPLOAD_ROOT: ./ci-uploads }
+        run: python -m app.seed
