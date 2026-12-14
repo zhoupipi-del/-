@@ -164,6 +164,7 @@ export type Issue = {
   location: string;
   message: string;
   plan_course_id: number | null;
+  suggestion?: string;
 };
 
 export type CheckResult = {
@@ -304,6 +305,57 @@ export type ImportPreview = {
 };
 
 export type DiffField = { field: string; before: unknown; after: unknown };
+
+export type DiffMetric = {
+  before: number;
+  after: number;
+  diff: number;
+};
+
+export type DiffCourseItem = {
+  name: string;
+  code?: string;
+  category?: string;
+  nature?: string;
+  credits?: number;
+  total_hours?: number;
+  changes?: Record<string, { before: unknown; after: unknown }>;
+};
+
+export type DiffChapterItem = {
+  key: string;
+  title: string;
+  status: "added" | "removed" | "modified" | "unchanged";
+  before_len: number;
+  after_len: number;
+};
+
+export type CrossPlanDiff = {
+  plan_a: {
+    id: number;
+    major_id: number;
+    major_name?: string | null;
+    grade_year: string;
+    version: number;
+    status: PlanStatus;
+  };
+  plan_b: {
+    id: number;
+    major_id: number;
+    major_name?: string | null;
+    grade_year: string;
+    version: number;
+    status: PlanStatus;
+  };
+  summary_diff: Record<string, DiffMetric>;
+  courses_diff: {
+    added: DiffCourseItem[];
+    removed: DiffCourseItem[];
+    modified: DiffCourseItem[];
+    unchanged_count: number;
+  };
+  chapters_diff: DiffChapterItem[];
+};
 
 export type PlanDiff = {
   from: { plan_id: number; version: number; status: PlanStatus };

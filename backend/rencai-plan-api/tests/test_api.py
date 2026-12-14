@@ -928,3 +928,81 @@ def test_导入预览也限大小(api, lead_h, monkeypatch):
         headers=lead_h,
     )
     assert res.status_code == 413
+
+
+def test_方案克隆与衍生(api, lead_h):
+    """P0: 支持将已有方案克隆为新学年衍生版本。"""
+    plan_id = new_plan(api, lead_h, year="2025")
+
+    # 尝试克隆到同一年份，应当拒绝 (409 Conflict)
+    dup_res = api["client"].post(
+        f"/plans/{plan_id}/clone",
+        json={"target_grade_year": "2025"},
+        headers=lead_h,
+    )
+    assert dup_res.status_code in (400, 409)
+
+    # 正常克隆到2026年
+    clone_res = api["client"].post(
+        f"/plans/{plan_id}/clone",
+        json={"target_grade_year": "2026"},
+        headers=lead_h,
+    )
+    assert clone_res.status_code == 201
+    cloned_data = clone_res.json()
+    assert cloned_data["grade_year"] == "2026"
+    assert cloned_data["status"] == "draft"
+    assert cloned_data["major_id"] == api["major"].id
+
+
+def test_下载导入教学进程表模板(api, lead_h):
+    """P0: 下载标准教学进程导入 CSV 模板。"""
+    res = api["client"].get("/plans/templates/import-schedule", headers=lead_h)
+    assert res.status_code == 200
+    assert "text/csv" in res.headers.get("content-type", "")
+    assert "课程名称" in res.text
+    assert "课程类别" in res.text
+
+
+def test_方案差异对比Diff(api, lead_h):
+    """P1: 方案版本对比（Diff）。"""
+    plan_1 = new_plan(api, lead_h, year="2025")
+    plan_2 = new_plan(api, lead_h, year="2026")
+
+    # 在 plan_2 中添加一门自定义课程
+    add_res = api["client"].post(
+        f"/plans/{plan_2}/courses",
+        json={
+            "name": "Python数据分析",
+            "category": "专业核心",
+            "nature": "必修",
+            "credits": 4.0,
+            "theory_hours": 32,
+            "practice_hours": 32,
+            "exam": "考试",
+        },
+        headers=lead_h,
+    )
+    assert add_res.status_code == 201
+
+    diff_res = api["client"].get(f"/plans/{plan_1}/diff/{plan_2}", headers=lead_h)
+    assert diff_res.status_code == 200
+    diff_data = diff_res.json()
+    assert "summary_diff" in diff_data
+    assert "courses_diff" in diff_data
+    # 应当检测到 plan_2 新增了 Python数据分析
+    added_names = [c["name"] for c in diff_data["courses_diff"]["added"]]
+    assert "Python数据分析" in added_names
+
+
+def test_合规检查包含修复建议(api, lead_h):
+    """P1: 规则校验返回建议字段 (suggestion)。"""
+    plan_id = new_plan(api, lead_h)
+    check_res = api["client"].post(f"/plans/{plan_id}/check", headers=lead_h)
+    assert check_res.status_code == 200
+    data = check_res.json()
+    assert "issues" in data
+    # 检查返回的 issues 中是否有非空的 suggestion
+    has_suggestion = any(bool(issue.get("suggestion")) for issue in data["issues"])
+    assert has_suggestion, "应包含修复建议"
+

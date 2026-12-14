@@ -159,6 +159,10 @@ class PlanCreateIn(BaseModel):
     mode: str = Field(default="blank", pattern="^(blank|copy)$")
 
 
+class PlanCloneIn(BaseModel):
+    target_grade_year: str = Field(pattern=r"^\d{4}$", description="目标年级，如 2026")
+
+
 class ChaptersIn(BaseModel):
     chapters: dict[str, str]
 
@@ -247,6 +251,7 @@ class IssueOut(BaseModel):
     location: str
     message: str
     plan_course_id: int | None = None
+    suggestion: str = ""
 
 
 class CheckOut(BaseModel):
@@ -255,6 +260,36 @@ class CheckOut(BaseModel):
     blocking: int
     can_submit: bool
     issues: list[IssueOut]
+
+
+class DiffMetric(BaseModel):
+    before: float | int
+    after: float | int
+    diff: float | int
+
+
+class DiffCourseItem(BaseModel):
+    name: str
+    code: str = ""
+    category: str = ""
+    credits: float = 0.0
+    total_hours: int = 0
+    change_type: str  # "added" | "removed" | "modified"
+    details: list[str] = []
+
+
+class DiffChapterItem(BaseModel):
+    key: str
+    title: str
+    changed: bool
+
+
+class PlanDiffOut(BaseModel):
+    plan_a: dict[str, Any]
+    plan_b: dict[str, Any]
+    summary_diff: dict[str, DiffMetric]
+    courses_diff: dict[str, Any]
+    chapters_diff: list[DiffChapterItem]
 
 
 PlanDetailOut.model_rebuild()

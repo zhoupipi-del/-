@@ -91,6 +91,7 @@ def run_rules(ctx: PlanContext, rules: list[ResolvedRule]) -> list[Issue]:
                     location=issue.location,
                     message=issue.message,
                     plan_course_id=issue.plan_course_id,
+                    suggestion=issue.suggestion,
                 )
             )
     return issues

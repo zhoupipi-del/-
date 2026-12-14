@@ -58,20 +58,30 @@ export function ImportDialog({
             传上一年的人才培养方案（.doc 或 .docx），系统找到附表1 的教学进程表并解析。
             解析结果先给你看，确认了才写库。
           </p>
-          <label className="inline-flex h-11 cursor-pointer items-center rounded-md border border-line px-4 text-sm">
-            {upload.isPending ? "解析中…" : "选择文件"}
-            <input
-              type="file"
-              accept=".doc,.docx"
-              className="sr-only"
-              disabled={upload.isPending}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) upload.mutate(file);
-              }}
-            />
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex h-11 cursor-pointer items-center rounded-md border border-line px-4 text-sm hover:bg-line/20">
+              {upload.isPending ? "解析中…" : "选择文件"}
+              <input
+                type="file"
+                accept=".doc,.docx"
+                className="sr-only"
+                disabled={upload.isPending}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) upload.mutate(file);
+                }}
+              />
+            </label>
+            <Button
+              type="button"
+              tone="quiet"
+              className="text-xs"
+              onClick={() => planApi.downloadImportTemplate()}
+            >
+              📥 下载标准导入模板 (CSV)
+            </Button>
+          </div>
           <p className="text-xs text-muted">.doc 要在服务器上转一次格式，可能要等十几秒。</p>
         </div>
       ) : (

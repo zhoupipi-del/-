@@ -20,9 +20,11 @@ from ..schemas import (
     CheckOut,
     IssueOut,
     PlanCertIn,
+    PlanCloneIn,
     PlanCourseIn,
     PlanCoursePatch,
     PlanCreateIn,
+    PlanDiffOut,
     PlanOut,
     ReorderIn,
     ReturnPlanIn,
@@ -98,6 +100,70 @@ def create_plan(payload: PlanCreateIn, db: Db, user: CurrentUser) -> dict[str, A
         raise _business(exc) from exc
     db.commit()
     return svc.plan_out(plan)
+
+
+@router.post("/{plan_id}/clone", response_model=PlanOut, status_code=201, summary="克隆/衍生新年级方案")
+def clone_plan(
+    plan_id: Annotated[int, Path(description="源方案 ID")],
+    payload: PlanCloneIn,
+    db: Db,
+    user: CurrentUser,
+) -> dict[str, Any]:
+    source = db.get(Plan, plan_id)
+    if source is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "源方案不存在")
+    if not perm.can_create_plan(user, source.major_id):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "只能克隆本专业的方案")
+    try:
+        new_plan = svc.clone_plan_to_grade(db, source, payload.target_grade_year)
+    except svc.BusinessError as exc:
+        raise _business(exc) from exc
+    db.commit()
+    return svc.plan_out(new_plan)
+
+
+@router.get("/templates/import-schedule", summary="下载教学进程表标准导入模板 (CSV)")
+def download_import_template() -> Response:
+    """生成带 UTF-8 BOM 的标准 CSV 模板，Excel 打开不乱码。"""
+    headers = [
+        "序号", "课程编码", "课程名称", "课程类别", "课程性质",
+        "学分", "理论学时", "实践学时", "考核方式",
+        "第1学期", "第2学期", "第3学期", "第4学期", "第5学期", "第6学期", "备注"
+    ]
+    sample_rows = [
+        ["1", "G001", "思想道德与法治", "公共基础课", "必修", "3", "32", "16", "考查", "2(1-16)", "", "", "", "", "", "公共必修"],
+        ["2", "P001", "数据结构与算法", "专业核心课", "必修", "4", "32", "32", "考试", "", "4(1-16)", "", "", "", "", "专业核心"],
+        ["3", "S001", "企业综合岗位实习", "综合实践课", "必修", "16", "0", "480", "考查", "", "", "", "", "", "20周*", "顶岗实习"],
+    ]
+    lines = [",".join(headers)]
+    for r in sample_rows:
+        lines.append(",".join(r))
+    content = "\ufeff" + "\r\n".join(lines) + "\r\n"
+    return Response(
+        content=content.encode("utf-8-sig"),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote('教学进程表导入模板.csv')}"
+        },
+    )
+
+
+@router.get("/{plan_id}/diff/{other_id}", response_model=PlanDiffOut, summary="方案版本对比 (Diff)")
+def get_plan_diff(
+    plan_id: Annotated[int, Path(description="方案 A ID")],
+    other_id: Annotated[int, Path(description="方案 B ID")],
+    db: Db,
+    user: CurrentUser,
+) -> dict[str, Any]:
+    plan_a = db.get(Plan, plan_id)
+    plan_b = db.get(Plan, other_id)
+    if plan_a is None or plan_b is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "方案不存在")
+    visible = perm.visible_major_ids(db, user)
+    if visible is not None:
+        if plan_a.major_id not in visible or plan_b.major_id not in visible:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "无权查看该方案对比")
+    return svc.diff_plans(db, plan_a, plan_b)
 
 
 @router.get("/{plan_id}", summary="方案详情（含进程表与汇总）")
@@ -356,6 +422,7 @@ def _check_out(plan: Plan, issues: list) -> CheckOut:
                 location=i.location,
                 message=i.message,
                 plan_course_id=i.plan_course_id,
+                suggestion=getattr(i, "suggestion", "") or "",
             )
             for i in issues
         ],

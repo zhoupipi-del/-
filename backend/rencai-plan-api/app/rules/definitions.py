@@ -46,6 +46,7 @@ def r01_total_credits(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.TABLE,
             location="教学进程表",
             message=f"总学分 {_num(actual)} 低于 {_num(minimum)}",
+            suggestion=f"请在教学进程表中增设课程或调增学分，使总学分达到至少 {_num(minimum)} 学分。",
         )
     ]
 
@@ -64,6 +65,7 @@ def r02_total_hours(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.TABLE,
             location="教学进程表",
             message=f"总学时 {actual} 低于 {minimum}",
+            suggestion=f"请在教学进程表中调整各门课程总学时或周学时安排，使总学时达到至少 {minimum} 学时。",
         )
     ]
 
@@ -88,6 +90,7 @@ def r03_practice_ratio(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.TABLE,
             location="学时结构",
             message=f"实践学时占比 {_pct(actual)} 低于 {minimum * 100:.0f}%",
+            suggestion=f"请增加专业课或实践环节的实践学时，确保实践学时占比不低于 {minimum * 100:.0f}%。",
         )
     ]
 
@@ -112,6 +115,7 @@ def r04_public_ratio(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.TABLE,
             location="公共基础课",
             message=f"公共基础课学时占比 {_pct(actual)} 低于 {minimum * 100:.0f}%",
+            suggestion=f"请核查公共基础课学时设置，确保公共基础课学时占总学时比例不低于 {minimum * 100:.0f}%。",
         )
     ]
 
@@ -136,6 +140,7 @@ def r05_elective_ratio(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.TABLE,
             location="选修课",
             message=f"选修课（含限选）学时占比 {_pct(actual)} 低于 {minimum * 100:.0f}%",
+            suggestion=f"请在进程表中设置适当门数的限选或任选课程，确保选修课学时占比不低于 {minimum * 100:.0f}%。",
         )
     ]
 
@@ -160,6 +165,7 @@ def r06_core_count(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.TABLE,
             location="专业核心课",
             message=f"专业核心课 {actual} 门，少于 {minimum} 门",
+            suggestion=f"请将至少 {minimum} 门专业课程标记为「专业核心课」（当前仅 {actual} 门）。",
         )
     ]
 
@@ -203,6 +209,7 @@ def r07_locked_drift(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
                     f"{lib.theory_hours}+{lib.practice_hours}）"
                 ),
                 plan_course_id=row.id,
+                suggestion=f"请将「{row.name}」的学分、学时及开课学期改回与全校课程库一致（学分 {_num(lib.credits)}，学时 {lib.theory_hours}+{lib.practice_hours}）。",
             )
         )
     return issues
@@ -228,6 +235,7 @@ def r08_course_standards(ctx: PlanContext, params: dict[str, Any]) -> list[Issue
                 location=f"课程标准·{row.name}",
                 message=f"课程标准·{row.name} 未上传",
                 plan_course_id=row.id,
+                suggestion=f"请前往配套材料管理页面，上传「{row.name}」对应的课程标准附件。",
             )
         )
     return issues
@@ -245,6 +253,7 @@ def r09_note(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.FILES,
             location="编制说明",
             message="缺少编制说明",
+            suggestion="请前往配套材料管理页面，上传本专业人才培养方案编制说明文档。",
         )
     ]
 
@@ -261,6 +270,7 @@ def r10_research(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.FILES,
             location="调研报告",
             message="缺少专业调研报告",
+            suggestion="请前往配套材料管理页面，上传本专业行业企业调研报告文档。",
         )
     ]
 
@@ -282,6 +292,7 @@ def r11_goal(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.CHAPTERS,
             location="培养目标",
             message="培养目标过短或未填",
+            suggestion=f"请在正文管理中完善「培养目标」章节内容，至少填写 {params['min_goal_length']} 个字。",
         )
     ]
 
@@ -307,6 +318,7 @@ def r12_spec(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.CHAPTERS,
             location="培养规格",
             message="素质、知识、能力规格均需填写",
+            suggestion="请在正文管理中补全培养规格下未填写的「" + "、".join(missing) + "」内容。",
         )
     ]
 
@@ -323,6 +335,7 @@ def r13_posts(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.CHAPTERS,
             location="职业面向",
             message="职业面向未填写岗位",
+            suggestion="请在正文管理「职业面向」章节中明确毕业生面向的职业岗位及主要岗位群。",
         )
     ]
 
@@ -339,6 +352,7 @@ def r21_graduation(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.CHAPTERS,
             location="毕业要求",
             message="毕业要求未填写",
+            suggestion="请在正文管理「毕业要求」章节中补充毕业最低学分、应获证书及综合素养等具体要求。",
         )
     ]
 
@@ -356,6 +370,7 @@ def r22_support(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.CHAPTERS,
             location="实施保障",
             message="实施保障未填写：" + "、".join(missing),
+            suggestion="请在正文管理「实施保障」中补全：" + "、".join(missing) + "。",
         )
     ]
 
@@ -380,6 +395,7 @@ def r14_ability_courses(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]
                 tab=IssueTab.ABILITY,
                 location=label,
                 message=f"能力链「{label}」未关联课程",
+                suggestion=f"请在能力链管理中为「{label}」至少关联一门支撑培养的专业课程。",
             )
         )
     return issues
@@ -414,6 +430,7 @@ def r15_weekly_hours(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
                     f"第 {semester} 学期必修课最忙的一周有 {_num(round(peak, 1))} "
                     f"周学时，超过 {limit}（选修课没算在内）"
                 ),
+                suggestion=f"请合理分散第 {semester} 学期的课程排课周次或调整周学时，降低单周必修学时峰值至 {limit} 节以内。",
             )
         )
     return issues
@@ -450,6 +467,7 @@ def r16_credit_hour_match(ctx: PlanContext, params: dict[str, Any]) -> list[Issu
                     f"（参照 {credit_hour} 学时/学分）"
                 ),
                 plan_course_id=row.id,
+                suggestion=f"请核对「{row.name}」的学时与学分设置，按照约 {credit_hour} 学时/学分标准调整。",
             )
         )
     return issues
@@ -466,6 +484,7 @@ def r17_exam(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             location=row.name,
             message=f"「{row.name}」未填考核方式",
             plan_course_id=row.id,
+            suggestion=f"请在进程表中为「{row.name}」选择考核方式（考试或考查）。",
         )
         for row in ctx.courses
         if not row.exam.strip()
@@ -483,6 +502,7 @@ def r18_zero_hours(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             location=row.name,
             message=f"「{row.name}」学时为 0",
             plan_course_id=row.id,
+            suggestion=f"请为「{row.name}」填写有效的理论学时或实践学时（总学时不能为0）。",
         )
         for row in ctx.courses
         if row.total_hours <= 0
@@ -512,6 +532,7 @@ def r19_marks(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
                 location=row.name,
                 message=f"「{row.name}」标记不在 {''.join(MARKS)} 内",
                 plan_course_id=row.id,
+                suggestion=f"请修改「{row.name}」中的非法排课标记，仅使用标准符号：{''.join(MARKS)}。",
             )
         )
     return issues
@@ -535,6 +556,7 @@ def r20_duplicate(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
                     location=key,
                     message=f"课程「{key}」重复",
                     plan_course_id=row.id,
+                    suggestion=f"进程表中存在重复的课程「{key}」，请核实并删除冗余行或合并学时。",
                 )
             )
         seen.add(key)
@@ -566,6 +588,7 @@ def r23_intern_hours(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
             tab=IssueTab.TABLE,
             location="岗位实习",
             message=f"岗位实习实践学时 {total}，低于 {minimum}",
+            suggestion=f"请调增岗位实习/顶岗实习课程的实践学时，使其达到至少 {minimum} 学时。",
         )
     ]
 
@@ -598,6 +621,7 @@ def r24_core_description(ctx: PlanContext, params: dict[str, Any]) -> list[Issue
                 location=row.name,
                 message=f"核心课「{row.name}」的目标、内容或要求{reason}",
                 plan_course_id=row.id,
+                suggestion=f"请在核心课描述中人工编写「{row.name}」的课程目标、主要内容和教学要求（不能使用默认模板文字）。",
             )
         )
     return issues
@@ -635,6 +659,7 @@ def r25_cert_exchange(ctx: PlanContext, params: dict[str, Any]) -> list[Issue]:
                 tab=IssueTab.CHAPTERS,
                 location="证书置换",
                 message=message,
+                suggestion="请核实证书免修课程名称是否与进程表一致，或调整置换学分上限。",
             )
         )
     return issues

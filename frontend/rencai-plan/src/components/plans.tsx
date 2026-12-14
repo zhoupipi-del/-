@@ -2,6 +2,7 @@ import { useState } from "react";
 import { STATUS_LABEL, plans as planApi, type Plan } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { keys, useApiMutation, useColleges, usePlans } from "@/lib/queries";
+import { DiffDialog } from "./diff-dialog";
 import { Badge, Button, Field, Modal, Panel, fieldClass } from "./ui";
 
 export function PlanList({ onOpen }: { onOpen: (id: number) => void }) {
@@ -9,6 +10,8 @@ export function PlanList({ onOpen }: { onOpen: (id: number) => void }) {
   const { data: list, isLoading } = usePlans();
   const { data: colleges } = useColleges();
   const [creating, setCreating] = useState(false);
+  const [cloningPlan, setCloningPlan] = useState<Plan | null>(null);
+  const [diffingPlan, setDiffingPlan] = useState<Plan | null>(null);
 
   const majors = (colleges ?? []).flatMap((college) =>
     college.groups.flatMap((group) =>
@@ -37,7 +40,14 @@ export function PlanList({ onOpen }: { onOpen: (id: number) => void }) {
 
       <div className="grid gap-3 md:grid-cols-2">
         {(list ?? []).map((plan) => (
-          <PlanCard key={plan.id} plan={plan} onOpen={onOpen} />
+          <PlanCard
+            key={plan.id}
+            plan={plan}
+            canClone={canCreate}
+            onOpen={onOpen}
+            onClone={(p) => setCloningPlan(p)}
+            onDiff={(p) => setDiffingPlan(p)}
+          />
         ))}
       </div>
 
@@ -49,11 +59,40 @@ export function PlanList({ onOpen }: { onOpen: (id: number) => void }) {
         onClose={() => setCreating(false)}
         onCreated={onOpen}
       />
+
+      <CloneModal
+        open={Boolean(cloningPlan)}
+        plan={cloningPlan}
+        onClose={() => setCloningPlan(null)}
+        onCloned={onOpen}
+      />
+
+      {diffingPlan && (
+        <DiffDialog
+          open={Boolean(diffingPlan)}
+          planId={diffingPlan.id}
+          currentPlan={diffingPlan}
+          allPlans={list ?? []}
+          onClose={() => setDiffingPlan(null)}
+        />
+      )}
     </div>
   );
 }
 
-function PlanCard({ plan, onOpen }: { plan: Plan; onOpen: (id: number) => void }) {
+function PlanCard({
+  plan,
+  canClone,
+  onOpen,
+  onClone,
+  onDiff,
+}: {
+  plan: Plan;
+  canClone: boolean;
+  onOpen: (id: number) => void;
+  onClone: (plan: Plan) => void;
+  onDiff: (plan: Plan) => void;
+}) {
   const tone =
     plan.status === "published" ? "ok" : plan.status === "returned" ? "danger" : "warn";
   const exportWord = useApiMutation(
@@ -76,10 +115,26 @@ function PlanCard({ plan, onOpen }: { plan: Plan; onOpen: (id: number) => void }
           退回意见：{plan.return_comment}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button tone="primary" className="h-9 px-3" onClick={() => onOpen(plan.id)}>
           打开
         </Button>
+        <Button
+          tone="quiet"
+          className="h-9 px-3"
+          onClick={() => onDiff(plan)}
+        >
+          版本对比
+        </Button>
+        {canClone ? (
+          <Button
+            tone="quiet"
+            className="h-9 px-3"
+            onClick={() => onClone(plan)}
+          >
+            复制衍生
+          </Button>
+        ) : null}
         <Button
           tone="quiet"
           className="h-9 px-3"
@@ -90,6 +145,63 @@ function PlanCard({ plan, onOpen }: { plan: Plan; onOpen: (id: number) => void }
         </Button>
       </div>
     </Panel>
+  );
+}
+
+function CloneModal({
+  open,
+  plan,
+  onClose,
+  onCloned,
+}: {
+  open: boolean;
+  plan: Plan | null;
+  onClose: () => void;
+  onCloned: (id: number) => void;
+}) {
+  const currentYearNum = plan ? parseInt(plan.grade_year, 10) || new Date().getFullYear() : new Date().getFullYear();
+  const [targetYear, setTargetYear] = useState(String(currentYearNum + 1));
+
+  const cloneMutation = useApiMutation(
+    () => planApi.clone(plan!.id, targetYear),
+    {
+      success: "已克隆衍生新方案",
+      invalidate: [keys.plans(), keys.board()],
+      onDone: (newPlan) => {
+        onClose();
+        onCloned(newPlan.id);
+      },
+    },
+  );
+
+  return (
+    <Modal open={open} title="复制衍生方案" onClose={onClose}>
+      <div className="space-y-4">
+        <p className="text-sm text-muted">
+          将「{plan?.major_name} ({plan?.grade_year}级)」的进程表与正文结构完整复制为新学年方案草稿。
+        </p>
+        <Field label="目标学年/年级">
+          <input
+            className={fieldClass}
+            placeholder="例如 2026"
+            value={targetYear}
+            onChange={(e) => setTargetYear(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          />
+        </Field>
+        <div className="flex justify-end gap-2">
+          <Button tone="ghost" onClick={onClose}>
+            取消
+          </Button>
+          <Button
+            tone="primary"
+            disabled={cloneMutation.isPending || targetYear.length !== 4 || targetYear === plan?.grade_year}
+            onClick={() => cloneMutation.mutate(undefined)}
+          >
+            {cloneMutation.isPending ? "克隆中…" : "确认克隆"}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 

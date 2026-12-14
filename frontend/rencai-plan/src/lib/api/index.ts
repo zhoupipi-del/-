@@ -15,6 +15,7 @@ import type {
   PlanCourse,
   PlanDetail,
   PlanDiff,
+  CrossPlanDiff,
   PlanFile,
   RuleConfig,
   RuleSpec,
@@ -100,7 +101,13 @@ export const plans = {
   publish: (id: number) => api.post<Plan>(`/plans/${id}/publish`),
   startChange: (id: number, reason: string) => api.post<Plan>(`/plans/${id}/change`, { reason }),
   confirmChange: (id: number) => api.post<Plan>(`/plans/${id}/confirm-change`),
+  clone: (id: number, target_grade_year: string) =>
+    api.post<Plan>(`/plans/${id}/clone`, { target_grade_year }),
   diff: (id: number, against?: number) => api.get<PlanDiff>(`/plans/${id}/diff`, { against }),
+  diffBetween: (id: number, otherId: number) =>
+    api.get<CrossPlanDiff>(`/plans/${id}/diff/${otherId}`),
+  downloadImportTemplate: () =>
+    download("/plans/templates/import-schedule", undefined, "教学进程表导入模板.csv"),
 
   exportWord: (id: number, label = "人才培养方案.docx") =>
     download(`/plans/${id}/export`, undefined, label),

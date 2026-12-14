@@ -28,6 +28,8 @@ class Issue:
     message: str
     #: 出问题的那一行进程表，前端据此高亮
     plan_course_id: int | None = None
+    #: 修复指引与改进建议
+    suggestion: str = ""
 
 
 #: 规则函数签名：拿到上下文和参数，返回 0..N 条问题。
