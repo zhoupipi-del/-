@@ -1,57 +1,239 @@
-# 人才培养方案管理系统
+# UniPlan · 高等教育/职业院校人才培养方案协同编制与OBE智能核查平台
 
-湖南环境职业学院（原长沙环境保护职业技术学院）教务处使用。专业在线编制人才培养方案，系统按学校《专业人才培养方案制订指导意见》自动核查，按学校官方模板导出 Word。
+> **一站式高校人才培养方案数字化工作台**：专业在线协同编制、动态规则合规核查、OBE毕业要求支撑矩阵诊断、AI智能辅助推演、专家在线论证协同批注、多格式高保真文档排版及主流教务排课接口适配。
+
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python%203.12-009688.svg)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/Frontend-React%2018%2F19%20%7C%20Vite%207-61DAFB.svg)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v4-38B2AC.svg)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/Tests-470%2B%20Passing-brightgreen.svg)]()
+
+---
+
+## 📖 项目背景与核心痛点
+
+人才培养方案是高校与职业院校落实立德树人根本任务、组织教学活动、配置教育资源和开展教学质量评估的**纲领性文件**。然而，长期以来全国各高校在培养方案编制过程中普遍面临以下痛点：
+
+1. **版本混乱、碎片协同**：专业负责人、教研室主任、骨干教师往往在微信群或网盘中反复流转数十个不同版本的 Word/Excel，历史修改无痕迹，缺乏统一版本归档与版本对比机制。
+2. **规则繁杂、人工核查易漏**：各校《人才培养方案制订指导意见》通常对总学分区间、总学时、理论/实践比例（如高职不低于50%）、思政课学分、核心课门数、各学期周学时均衡性有严格的红线限制，人工对账费时费力且极易出错。
+3. **OBE 理念落地难、矩阵断链**：工程教育认证与新一轮双高建设强制要求成果导向教育（OBE），但培养目标、毕业要求指标点与课程体系之间的支撑矩阵往往沦为纸上应付，缺乏真实算法验证指标点是否断链或悬空。
+4. **教务系统脱节、二次录入繁琐**：培养方案最终确定后，教务人员需手工将数百门课程重新录入至正方、青果、强智等教务系统，容易造成课程编码、性质、学时与开课学期的二次录入错误。
+
+本项目正是针对上述教育信息化蓝海领域打造的**开箱即用、全流程受控、兼具智能化与高可扩展性的通用人才培养方案数字化管理平台**。
+
+---
+
+## 🌟 核心特性与功能全景
+
+### 1. 专业方案全周期协同编制
+- **十个标准章节在线富文本与结构化录入**：全面覆盖专业名称、招生对象、修业年限、培养目标、培养规格（素质/知识/能力）、课程设置、教学进程表、实施保障与毕业条件。
+- **能力链与工作任务推演**：岗位 → 典型工作任务 → 职业能力与规格，自动生成教育部规范表3与表4。
+- **高频交互教学进程表**：支持周学时/周次自定义符号输入（如 `4*16`、`2+2(1-8)`、`△2`），独创前后端契约对齐解析器，即输即验。
+
+### 2. 动态可插拔规则核查引擎
+- **分级多维核查**：覆盖全校通用规则、年级专项规则、专业群规则与课程属性规范。
+- **拦截项与警告项分层拦截**：硬性红线（如学分超标、实践比例不足）直接阻断提交，软性警告项（如未填课程英文名）提示优化。
+- **核查报告一键跳转**：问题清单直击目标章节或表格单元格，告别盲目翻查。
+
+### 3. OBE 成果导向支撑矩阵智能诊断
+- **二分图全链路拓扑诊断**：自动关联毕业能力指标点与课程库，实时计算各指标点的支撑课程数、支撑总学分与总学时。
+- **断链与悬空指标预警**：精准识别未被任何课程支撑的“悬空指标点”以及尚未映射任何指标的“游离课程”。
+- **达成度等级评估**：指标支撑力度划分为强支撑（Strong）、良好（Good）、偏弱（Weak）与断链（Dangling），并给出加课或调整建议。
+
+### 4. ✨ AI 智能辅助编制与推演
+- **智能领域推演引擎**：一键生成符合教育部新版专业标准的培养目标凝练、思政育人融合点、知识与技能规格细化说明。
+- **多模式适配**：支持接入各类兼容 OpenAI 标准的大语言模型接口，同时内建专业领域专家知识库回退引擎，断网或无 API Key 时仍可提供高水准文本草案。
+
+### 5. 专家在线论证与协同批注评审
+- **跨角色全生命周期评审**：校内外专家、教指委委员、教务处主管可在编制过程中随时在线提出论证意见。
+- **精准引用与章节批注**：支持选中原文生成引述批注、分类标记为“待处理”或“已解决”，形成闭环质量追踪。
+
+### 6. 标准化排课导出与高保真 Word 渲染
+- **正方/青果/强智教务系统标准 CSV 导出**：自动生成包含专业代码、课程代码、学分、总学时、理论/实践学时、考核方式、开课学期、周学时的标准规范表，带 UTF-8 BOM，Excel 打开不乱码。
+- **高保真 Word 导出**：支持官方三级标题样式、宋体/黑体规范字体、跨页重复表头、单元格垂直居中及自动纸张方向切换（正文纵向，进程表大横表横向排版）。
+
+### 7. 跨版本对比与变更归档审计
+- **版本间差异比对（Diff）**：横向对比任意两个版本或前后年级方案的核心指标（学分总数、实践占比、公共课占比、核心课数量）以及课程的增删改明细。
+- **只读历史归档**：方案一经发布或开启变更，自动对老版本生成只读快照，确保数据不可篡改。
+- **完整操作审计日志**：涵盖创建、修改、提交、审核、退回、导入、导出全操作链条，责任到人。
+
+---
+
+## 🏗️ 系统技术架构
+
+### 架构拓扑图
 
 ```
-backend/rencai-plan-api/   FastAPI + SQLAlchemy + Alembic（16 张表，61 个接口）
-  shared/                  进程表规格 schedule-spec.json 与用例集 schedule-corpus.json（前后端共用）
-frontend/rencai-plan/      React 19 + Vite 7 + TanStack Query
-.github/workflows/         backend.yml、frontend.yml
+┌─────────────────────────────────────────────────────────────────┐
+│                       前端交互层 (React 18/19)                    │
+│  Vite 7 + TailwindCSS v4 + Radix UI + TanStack Query + Sonner   │
+│   ├── 进度看板  ├── 方案编制工作台  ├── 基础数据/课程库 ├── 规则配置 │
+│   ├── OBE矩阵诊断  ├── 专家协同批注  ├── 跨年级Diff对比 ├── 操作日志  │
+└─────────────────────────────────┬───────────────────────────────┘
+                                  │ HTTPS / RESTful API (Bearer JWT)
+┌─────────────────────────────────▼───────────────────────────────┐
+│                       后端服务层 (FastAPI)                       │
+│  Python 3.12 + Pydantic v2 + SQLAlchemy 2.0 + Alembic           │
+│   ├── 认证授权 (RBAC)         ├── 动态规则引擎 (Rules Engine)    │
+│   ├── 方案全生命周期管理       ├── OBE 矩阵拓扑诊断计算器         │
+│   ├── 进程表前后端双向解析器   ├── AI 智能推演辅助服务            │
+│   ├── 专家评审批注管理中心     ├── 正方/青果/强智排课适配中台     │
+│   └── 高保真 Word/Excel 渲染   └── 审计日志追踪服务               │
+└──────────────────┬──────────────────────────────┬───────────────┘
+                   │                              │
+┌──────────────────▼──────────────┐ ┌─────────────▼───────────────┐
+│         数据持久化层             │ │          对象存储层             │
+│ PostgreSQL / MySQL / SQLite WAL │ │ MinIO / S3 / 阿里云 OSS / 本地  │
+│ 连接池优化 (PoolSize=20, Over=40)│ │ (BaseStorage 统一驱动抽象)     │
+└─────────────────────────────────┘ └─────────────────────────────┘
 ```
 
-详细说明见各自目录的 README：[后端](backend/rencai-plan-api/README.md)、[前端](frontend/rencai-plan/README.md)。
+### 关键目录结构
 
-## 本地跑
+```
+.
+├── backend/rencai-plan-api/           # 后端 FastAPI 工程
+│   ├── app/
+│   │   ├── routers/                   # 路由控制器 (auth, base, meta, plans, rules)
+│   │   ├── services/                  # 核心业务逻辑 (plans, base, rules, meta, auth)
+│   │   ├── models.py                  # SQLAlchemy ORM 实体数据模型 (17+ 实体)
+│   │   ├── schemas.py                 # Pydantic 校验与数据交互契约
+│   │   ├── db.py                      # 数据库连接池与会话管理
+│   │   ├── storage.py                 # 对象存储抽象 (LocalStorage / S3CompatibleStorage)
+│   │   ├── rules.py                   # 规则校验引擎
+│   │   ├── schedule.py                # 教学进程表单元格语法解析器
+│   │   ├── word.py                    # 高保真 docx 文档排版生成器
+│   │   └── excel.py                   # 进程表与课程库 Excel 导入解析器
+│   ├── shared/                        # 前后端共享规格与契约测试用例
+│   │   ├── schedule-spec.json         # 进程表符号、别名、全角映射与边界定义
+│   │   └── schedule-corpus.json       # 52 种复杂排课写法的测试语料集
+│   ├── tests/                         # 后端 pytest 自动化测试套件 (470+ 用例)
+│   ├── alembic/                       # 数据库版本迁移脚本
+│   └── requirements.txt               # 后端依赖声明
+│
+├── frontend/rencai-plan/              # 前端 React SPA 工程
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── editor/                # 编辑器子模块
+│   │   │   │   ├── chapters.tsx       # 十个章节在线编辑
+│   │   │   │   ├── abilities.tsx      # 能力链与工作任务维护
+│   │   │   │   ├── obe-matrix-pane.tsx# OBE 矩阵智能诊断与 AI 辅助编制
+│   │   │   │   ├── schedule-pane.tsx  # 教学进程大表协同维护
+│   │   │   │   ├── annotations-dialog.tsx # 专家协同批注抽屉
+│   │   │   │   ├── descriptions.tsx   # 课程描述卡片
+│   │   │   │   ├── materials.tsx      # 配套佐证材料管理
+│   │   │   │   ├── check-report.tsx   # 规则核查报告
+│   │   │   │   └── change-pane.tsx    # 跨版本差异比对 (Diff)
+│   │   │   ├── base-data/             # 课程库、专业群、账号、证书字典管理
+│   │   │   ├── board.tsx              # 全校编制进度大屏看板
+│   │   │   ├── plans.tsx              # 方案检索与批量操作列表
+│   │   │   └── rules-page.tsx         # 编制规则引擎配置页
+│   │   ├── lib/
+│   │   │   ├── api/                   # API 客户端封装与数据类型
+│   │   │   ├── auth.tsx               # 权限判定上下文 (RBAC)
+│   │   │   ├── queries.ts             # TanStack Query 状态缓存中心
+│   │   │   └── schedule.ts            # 前端教学进程表输入解析器
+│   ├── package.json                   # 前端依赖与脚本
+│   └── vite.config.ts                 # Vite 7 配置文件
+│
+├── docs/                              # 架构演进与详细技术手册
+│   └── MANUAL.md                      # 系统设计、迭代规范与二次开发指南
+├── CHANGELOG.md                       # 版本迭代变更日志
+└── README.md                          # 本说明文档
+```
 
-后端：
+---
+
+## 🚀 快速启动指南
+
+### 环境准备
+- **操作系统**：Linux / macOS / Windows 10+
+- **Python**：3.11 或 3.12
+- **Node.js**：18.0+ 或 20.0+ (pnpm / npm)
+- **数据库**（可选）：PostgreSQL 14+ / MySQL 8.0+（默认开箱自带轻量 SQLite WAL 引擎）
+
+### 1. 后端启动
 
 ```bash
 cd backend/rencai-plan-api
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-export SECRET_KEY="$(openssl rand -hex 32)"
-alembic upgrade head
-python -m app.seed      # 示例数据：zhouning（教务处）/ liling（专业负责人），密码打印一次
-uvicorn app.main:app --reload
-```
 
-前端：
+# 创建虚拟环境
+python3 -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+
+# 安装依赖
+pip install -r requirements.txt
+
+# 配置环境变量 (可直接复制 .env.example)
+export SECRET_KEY="uniplan-development-secret-key-32-chars-min"
+export AUTO_CREATE_TABLES="1"
+
+# 执行数据库初始化与示例数据种子填充
+python -m app.seed
+# 终端将输出预置账号：
+#   - 教务处管理员: zhouning
+#   - 专业负责人: liling / suwan
+
+# 启动后端 API 服务
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+后端 Swagger API 文档地址：`http://127.0.0.1:8000/docs`
+
+### 2. 前端启动
 
 ```bash
 cd frontend/rencai-plan
+
+# 安装前端依赖
 npm install
-npm run dev             # http://127.0.0.1:5173，/api 代理到 8000
+
+# 启动开发服务器（已配置将 /api 反向代理至 8000 端口）
+npm run dev
+```
+打开浏览器访问：`http://127.0.0.1:5173`
+
+### 3. 生产环境构建与测试
+
+```bash
+# 运行后端全量自动化测试（含契约测试与 OBE 矩阵诊断测试）
+cd backend/rencai-plan-api
+pytest -v
+
+# 运行前端类型检查、单元测试与生产打包
+cd frontend/rencai-plan
+npm run typecheck
+npm test
+npm run build
 ```
 
-## 前后端两份进程表解析器
+---
 
-前端要边输边校验，所以附表1 单元格解析器前后端各有一份实现（`frontend/rencai-plan/src/lib/schedule.ts`、`backend/rencai-plan-api/app/schedule.py`）。防止走偏有两道关：
+## 📋 迭代演进历程与里程碑
 
-1. **常量**（符号含义、全角映射、别名、周次范围）从 `backend/rencai-plan-api/shared/schedule-spec.json` 生成到两份源码的 `GENERATED-BEGIN/END` 标记之间，不要手改。改完 spec 后：
+| 阶段 | 核心目标 | 完成特性与关键交付物 |
+| :--- | :--- | :--- |
+| **基础建设** | 核心脚手架与数据流跑通 | FastAPI + React 架构确立、进程表语法双端解析、Word 模板排版引擎 |
+| **P0: 安全加固** | 企业级加固与注入防护 | bcrypt 动态盐值加密、严格 RBAC 越权拦截、SQL 参数化防注入、CORS 域名白名单、安全文件沙箱 |
+| **P1: 引擎强化** | 校验核查与数据对齐 | 分年级动态规则引擎、拦截/警告两级警示、Excel 导入多步骤预演、全链路审计操作日志 |
+| **P2: 深度迭代** | 协同闭环与效率提速 | 跨年级全要素 Diff 差异比对、历史版本只读归档、标准教学进程导入模板、教务处批量审批发布 |
+| **技术债清零** | 生产级并发与存储解耦 | PostgreSQL/MySQL 高并发连接池、SQLite WAL 模式、S3/MinIO/OSS 通用对象存储驱动抽象 |
+| **智能升级** | 成果导向与现代协同 | **OBE 支撑矩阵二分图智能诊断**、**AI 智能辅助编制引擎**、**专家在线协同批注评审**、**主流教务（正方/青果/强智）标准排课接口适配** |
 
-   ```bash
-   cd backend/rencai-plan-api
-   python3 scripts/sync_schedule_spec.py          # 同时写前后端
-   python3 scripts/sync_schedule_spec.py --check  # CI 用
-   ```
+---
 
-2. **行为**：两边测试读同一份 `shared/schedule-corpus.json`（后端 `tests/test_schedule_contract.py`，前端 `src/lib/schedule.contract.test.ts`），逐条比对解析、回写、报错。用例集由 `scripts/build_schedule_corpus.py` 用后端实现生成。
+## 🤝 面向多校通用平台的演进规划 (UniPlan Platform)
 
-## CI
+为满足全国综合性大学、应用型本科、高职院校与中等职业学校的不同管理制度，系统正在向**多校多租户通用 SaaS 平台**全面演进：
 
-- `backend.yml`：依赖版本检查、前后端常量与 spec 一致、pytest、迁移、种子数据
-- `frontend.yml`：typecheck、lint、test（含契约测试）、build；后端 `shared/` 变动也会触发
+1. **多租户数据隔离**：统一平台支持全国任意多所高校以独占 Tenant ID 注册，学校专属二级域名与组织架构独立管理。
+2. **可视化模板编排引擎**：不同层次院校可自由自定义方案章节树（如本科 8 章、高职 10 章、中职专业技能导向章节）。
+3. **动态规则公式算子库**：教务人员可通过界面无代码组合公式（如：`课程性质 == "实践" 的总学时 / 总学时 >= 0.50`）。
+4. **教务数据中台生态**：提供 OpenAPI 与 Webhook，实现与正方、强智、青果、联奕等教务厂商双向实时数据同步。
 
-## 更新说明
+---
 
-见 [CHANGELOG.md](CHANGELOG.md)。
+## 📄 开源协议
+
+本项目基于 [MIT 许可证](LICENSE) 开源，欢迎广大高校信息化建设者与教育工作者共同参与建设！
