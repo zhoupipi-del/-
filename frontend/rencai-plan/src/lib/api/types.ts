@@ -369,3 +369,49 @@ export type PlanDiff = {
   summary: { field: string; before: number; after: number; delta: number }[];
   text: string;
 };
+
+export type AuditLog = {
+  id: number;
+  plan_id: number | null;
+  user_id: number | null;
+  user_name: string;
+  action: string;
+  detail: string;
+  created_at: string;
+};
+
+export type BatchActionResult = {
+  plan_id: number;
+  success: boolean;
+  message: string;
+};
+
+export type BatchActionOut = {
+  success_count: number;
+  failed_count: number;
+  results: BatchActionResult[];
+};
+
+export type DuplicateItem = {
+  key: string;
+  count: number;
+  course_ids: number[];
+  course_names: string[];
+  details: Record<string, unknown>[];
+};
+
+export type CourseAuditOut = {
+  total_courses: number;
+  duplicate_codes: DuplicateItem[];
+  duplicate_names: DuplicateItem[];
+  similar_names: {
+    course_a_id: number;
+    course_b_id: number;
+    name_a: string;
+    name_b: string;
+    code_a: string;
+    code_b: string;
+    similarity: number;
+  }[];
+};
+

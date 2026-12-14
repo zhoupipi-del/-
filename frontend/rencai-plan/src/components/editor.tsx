@@ -13,6 +13,7 @@ import { CheckReport } from "./editor/check-report";
 import { Descriptions } from "./editor/descriptions";
 import { Materials } from "./editor/materials";
 import { SchedulePane } from "./editor/schedule-pane";
+import { AuditLogsDialog } from "./editor/audit-logs-dialog";
 
 const TABS: { id: EditorTab; label: string }[] = [
   { id: "chapters", label: "十个章节" },
@@ -38,6 +39,7 @@ export function Editor({
   const { user } = useAuth();
   const { data: plan, isLoading } = usePlan(planId);
   const [issues, setIssues] = useState<Issue[] | null>(null);
+  const [showLogs, setShowLogs] = useState(false);
 
   const check = useApiMutation(() => planApi.check(planId), {
     invalidate: [keys.plan(planId), keys.board()],
@@ -87,6 +89,9 @@ export function Editor({
             onClick={() => exportWord.mutate(undefined)}
           >
             导出 Word
+          </Button>
+          <Button tone="quiet" onClick={() => setShowLogs(true)}>
+            操作日志
           </Button>
           <Flow plan={plan} />
         </div>
@@ -143,6 +148,13 @@ export function Editor({
           <ChangePane plan={plan} />
         </Tabs.Content>
       </Tabs.Root>
+
+      <AuditLogsDialog
+        open={showLogs}
+        planId={planId}
+        planName={plan.major_name ?? undefined}
+        onClose={() => setShowLogs(false)}
+      />
     </div>
   );
 }

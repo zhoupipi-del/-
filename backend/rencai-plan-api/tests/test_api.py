@@ -1006,3 +1006,101 @@ def test_合规检查包含修复建议(api, lead_h):
     has_suggestion = any(bool(issue.get("suggestion")) for issue in data["issues"])
     assert has_suggestion, "应包含修复建议"
 
+
+def test_操作审计日志记录与查询(api, lead_h, admin_h, monkeypatch):
+    """P2: 操作审计日志（新建、提交、退回、发布等全生命周期记录）。"""
+    monkeypatch.setattr("app.services.plans.blocking", lambda _: [])
+    plan_id = new_plan(api, lead_h)
+
+    # 查初始创建日志
+    logs_res = api["client"].get(f"/plans/{plan_id}/logs", headers=lead_h)
+    assert logs_res.status_code == 200
+    logs = logs_res.json()
+    assert len(logs) >= 1
+    assert logs[0]["action"] == "新建方案"
+    assert "新建" in logs[0]["detail"] or "创建" in logs[0]["detail"]
+    assert logs[0]["user_name"] == "李灵"
+
+    # 提交审核
+    sub_res = api["client"].post(f"/plans/{plan_id}/submit", headers=lead_h)
+    assert sub_res.status_code == 200
+
+    # 审核退回
+    ret_res = api["client"].post(
+        f"/plans/{plan_id}/return",
+        json={"comment": "学分分配不合理"},
+        headers=admin_h,
+    )
+    assert ret_res.status_code == 200
+
+    # 重新提交并发布
+    api["client"].post(f"/plans/{plan_id}/submit", headers=lead_h)
+    pub_res = api["client"].post(f"/plans/{plan_id}/publish", headers=admin_h)
+    assert pub_res.status_code == 200
+
+    # 获取全量日志
+    full_logs_res = api["client"].get(f"/plans/{plan_id}/logs", headers=lead_h)
+    assert full_logs_res.status_code == 200
+    all_logs = full_logs_res.json()
+    actions = [l["action"] for l in all_logs]
+    assert "正式发布" in actions
+    assert "审核退回" in actions
+    assert "提交审核" in actions
+    assert "新建方案" in actions
+    # 验证退回日志包含原因
+    return_log = next(l for l in all_logs if l["action"] == "审核退回")
+    assert "学分分配不合理" in return_log["detail"]
+
+
+def test_批量审批流转_发布与退回(api, lead_h, admin_h, monkeypatch):
+    """P2: 批量审批流转（批量发布、批量退回）。"""
+    monkeypatch.setattr("app.services.plans.blocking", lambda _: [])
+    # 创建2个方案并提交
+    p1 = new_plan(api, lead_h, year="2025")
+    p2 = new_plan(api, lead_h, year="2026")
+    api["client"].post(f"/plans/{p1}/submit", headers=lead_h)
+    api["client"].post(f"/plans/{p2}/submit", headers=lead_h)
+
+    # 专业负责人无权进行批量审批操作
+    major_batch = api["client"].post(
+        "/plans/batch-action",
+        json={"plan_ids": [p1, p2], "action": "publish"},
+        headers=lead_h,
+    )
+    assert major_batch.status_code == 403
+
+    # 教务处管理员批量发布
+    admin_batch = api["client"].post(
+        "/plans/batch-action",
+        json={"plan_ids": [p1, p2], "action": "publish"},
+        headers=admin_h,
+    )
+    assert admin_batch.status_code == 200
+    res_data = admin_batch.json()
+    assert res_data["success_count"] == 2
+    assert res_data["failed_count"] == 0
+
+    # 验证状态变更为已发布
+    assert api["client"].get(f"/plans/{p1}", headers=lead_h).json()["status"] == "published"
+    assert api["client"].get(f"/plans/{p2}", headers=lead_h).json()["status"] == "published"
+
+    # 再创建两个提交状态的方案进行批量退回
+    p3 = new_plan(api, lead_h, year="2027")
+    p4 = new_plan(api, lead_h, year="2028")
+    api["client"].post(f"/plans/{p3}/submit", headers=lead_h)
+    api["client"].post(f"/plans/{p4}/submit", headers=lead_h)
+
+    batch_return = api["client"].post(
+        "/plans/batch-action",
+        json={"plan_ids": [p3, p4], "action": "return", "comment": "批量退回整改"},
+        headers=admin_h,
+    )
+    assert batch_return.status_code == 200
+    ret_data = batch_return.json()
+    assert ret_data["success_count"] == 2
+
+    p3_data = api["client"].get(f"/plans/{p3}", headers=lead_h).json()
+    assert p3_data["status"] == "returned"
+    assert p3_data["return_comment"] == "批量退回整改"
+
+

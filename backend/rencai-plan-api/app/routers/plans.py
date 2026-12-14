@@ -16,6 +16,9 @@ from ..rules import blocking, check_plan
 from ..schemas import (
     AbilityIn,
     AddLibraryCourseIn,
+    AuditLogOut,
+    BatchActionIn,
+    BatchActionOut,
     ChaptersIn,
     CheckOut,
     IssueOut,
@@ -99,6 +102,8 @@ def create_plan(payload: PlanCreateIn, db: Db, user: CurrentUser) -> dict[str, A
     except svc.BusinessError as exc:
         raise _business(exc) from exc
     db.commit()
+    svc.log_audit(db, user, "新建方案", f"创建 {plan.grade_year} 级人才培养方案", plan_id=plan.id)
+    db.commit()
     return svc.plan_out(plan)
 
 
@@ -118,6 +123,8 @@ def clone_plan(
         new_plan = svc.clone_plan_to_grade(db, source, payload.target_grade_year)
     except svc.BusinessError as exc:
         raise _business(exc) from exc
+    db.commit()
+    svc.log_audit(db, user, "复制衍生", f"从 {source.grade_year} 级方案复制衍生为 {payload.target_grade_year} 级方案", plan_id=new_plan.id)
     db.commit()
     return svc.plan_out(new_plan)
 
@@ -146,6 +153,23 @@ def download_import_template() -> Response:
             "Content-Disposition": f"attachment; filename*=UTF-8''{quote('教学进程表导入模板.csv')}"
         },
     )
+
+
+@router.post("/batch-action", response_model=BatchActionOut, summary="批量审批操作（发布或退回）")
+def batch_action(payload: BatchActionIn, db: Db, user: CurrentUser) -> dict[str, Any]:
+    if user.role not in (perm.Role.ADMIN, perm.Role.COLLEGE):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "仅教务处管理员或二级学院管理员可执行批量审批")
+    try:
+        res = svc.batch_action(db, user, payload.plan_ids, payload.action, payload.comment)
+    except svc.BusinessError as exc:
+        raise _business(exc, status.HTTP_422_UNPROCESSABLE_CONTENT) from exc
+    db.commit()
+    return res
+
+
+@router.get("/{plan_id}/logs", response_model=list[AuditLogOut], summary="方案变更履历与操作日志")
+def get_plan_logs(plan: PlanForRead, db: Db) -> list[Any]:
+    return svc.list_audit_logs(db, plan.id)
 
 
 @router.get("/{plan_id}/diff/{other_id}", response_model=PlanDiffOut, summary="方案版本对比 (Diff)")
@@ -568,6 +592,8 @@ def submit(plan: PlanForRead, db: Db, user: CurrentUser) -> dict[str, Any]:
         db.commit()  # 核查结果仍然落库，方便前端直接展示
         raise _business(exc, status.HTTP_422_UNPROCESSABLE_CONTENT) from exc
     db.commit()
+    svc.log_audit(db, user, "提交审核", "专业负责人完成方案编制并提交审核", plan_id=plan.id)
+    db.commit()
     return svc.plan_out(plan)
 
 
@@ -580,6 +606,8 @@ def return_plan(
     except svc.BusinessError as exc:
         raise _business(exc) from exc
     db.commit()
+    svc.log_audit(db, _, "审核退回", f"审核不通过退回，意见：{payload.comment.strip()}", plan_id=plan.id)
+    db.commit()
     return svc.plan_out(plan)
 
 
@@ -590,6 +618,8 @@ def publish(plan: PlanForRead, db: Db, _: RequireAdmin) -> dict[str, Any]:
     except svc.BusinessError as exc:
         db.commit()
         raise _business(exc, status.HTTP_422_UNPROCESSABLE_CONTENT) from exc
+    db.commit()
+    svc.log_audit(db, _, "正式发布", "教务处审核通过，方案正式发布", plan_id=plan.id)
     db.commit()
     return svc.plan_out(plan)
 

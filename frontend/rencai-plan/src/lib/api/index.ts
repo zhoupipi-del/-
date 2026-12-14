@@ -3,10 +3,13 @@
 import { api, download } from "./client";
 import type {
   Ability,
+  AuditLog,
+  BatchActionOut,
   Board,
   Certificate,
   CheckResult,
   College,
+  CourseAuditOut,
   ImportPreview,
   LibraryCourse,
   MarkLegend,
@@ -108,6 +111,9 @@ export const plans = {
     api.get<CrossPlanDiff>(`/plans/${id}/diff/${otherId}`),
   downloadImportTemplate: () =>
     download("/plans/templates/import-schedule", undefined, "教学进程表导入模板.csv"),
+  logs: (id: number) => api.get<AuditLog[]>(`/plans/${id}/logs`),
+  batchAction: (plan_ids: number[], action: "publish" | "return", comment = "") =>
+    api.post<BatchActionOut>("/plans/batch-action", { plan_ids, action, comment }),
 
   exportWord: (id: number, label = "人才培养方案.docx") =>
     download(`/plans/${id}/export`, undefined, label),
@@ -174,6 +180,7 @@ export const base = {
   patchCourse: (id: number, body: Record<string, unknown>) =>
     api.patch<LibraryCourse>(`/base/courses/${id}`, body),
   removeCourse: (id: number) => api.del(`/base/courses/${id}`),
+  auditCourses: () => api.get<CourseAuditOut>("/base/courses/audit"),
   setSemesters: (id: number, semester_by_college: Record<string, number>) =>
     api.put<LibraryCourse>(`/base/courses/${id}/semesters`, { semester_by_college }),
 

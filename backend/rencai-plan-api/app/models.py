@@ -251,6 +251,9 @@ class Plan(Base):
     check_results: Mapped[list["CheckResult"]] = relationship(
         back_populates="plan", cascade="all, delete-orphan"
     )
+    audit_logs: Mapped[list["AuditLog"]] = relationship(
+        back_populates="plan", cascade="all, delete-orphan", order_by="AuditLog.id.desc()"
+    )
 
     def chapter(self, key: str) -> str:
         return (self.chapters or {}).get(key, "") or ""
@@ -520,3 +523,20 @@ class Setting(Base):
         else:
             row.value = value
         db.flush()
+
+
+class AuditLog(Base):
+    """方案操作审计日志与审批流转记录。"""
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    plan_id: Mapped[int | None] = mapped_column(ForeignKey("plan.id"), nullable=True, index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"), nullable=True)
+    user_name: Mapped[str] = mapped_column(String(100), nullable=False, default="")
+    action: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    detail: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+    plan: Mapped[Plan | None] = relationship(back_populates="audit_logs")
+

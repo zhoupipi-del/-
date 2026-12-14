@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
@@ -290,6 +291,50 @@ class PlanDiffOut(BaseModel):
     summary_diff: dict[str, DiffMetric]
     courses_diff: dict[str, Any]
     chapters_diff: list[DiffChapterItem]
+
+
+class AuditLogOut(BaseModel):
+    id: int
+    plan_id: int | None = None
+    user_id: int | None = None
+    user_name: str
+    action: str
+    detail: str
+    created_at: datetime
+
+
+class BatchActionIn(BaseModel):
+    plan_ids: list[int] = Field(min_length=1)
+    action: str = Field(description="'publish' or 'return'")
+    comment: str = ""
+
+
+class BatchActionResult(BaseModel):
+    plan_id: int
+    success: bool
+    message: str
+
+
+class BatchActionOut(BaseModel):
+    success_count: int
+    failed_count: int
+    results: list[BatchActionResult]
+
+
+class DuplicateItem(BaseModel):
+    key: str
+    count: int
+    course_ids: list[int]
+    course_names: list[str]
+    details: list[dict[str, Any]]
+
+
+class CourseAuditOut(BaseModel):
+    total_courses: int
+    duplicate_codes: list[DuplicateItem]
+    duplicate_names: list[DuplicateItem]
+    similar_names: list[dict[str, Any]]
+
 
 
 PlanDetailOut.model_rebuild()

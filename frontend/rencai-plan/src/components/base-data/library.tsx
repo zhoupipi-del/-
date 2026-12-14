@@ -9,6 +9,7 @@ import {
 } from "@/lib/api";
 import { keys, useApiMutation, useColleges, useLibrary } from "@/lib/queries";
 import { Badge, Button, Field, Modal, fieldClass } from "../ui";
+import { CourseAuditDialog } from "./course-audit-dialog";
 
 // 课程库
 
@@ -32,6 +33,7 @@ export function Library({ readOnly }: { readOnly: boolean }) {
   const [editing, setEditing] = useState<LibraryCourse | null>(null);
   const [creating, setCreating] = useState(false);
   const [semesterFor, setSemesterFor] = useState<LibraryCourse | null>(null);
+  const [showAudit, setShowAudit] = useState(false);
   const { data: list, isLoading } = useLibrary({
     keyword: keyword || undefined,
     kind: kind || undefined,
@@ -66,6 +68,9 @@ export function Library({ readOnly }: { readOnly: boolean }) {
             新增课程
           </Button>
         ) : null}
+        <Button tone="quiet" onClick={() => setShowAudit(true)}>
+          课程库体检
+        </Button>
       </div>
 
       {readOnly ? (
@@ -161,6 +166,7 @@ export function Library({ readOnly }: { readOnly: boolean }) {
         }}
       />
       <SemesterModal course={semesterFor} onClose={() => setSemesterFor(null)} />
+      <CourseAuditDialog open={showAudit} onClose={() => setShowAudit(false)} />
     </div>
   );
 }

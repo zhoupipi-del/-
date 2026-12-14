@@ -498,3 +498,36 @@ def test_学院不能把本院群课挪到别的学院(api):
     assert api["client"].patch(
         f"/base/courses/{cid}", json=body, headers=eco_h
     ).status_code == 200
+
+
+def test_课程库查重与规范体检(api, admin_h, lead_h):
+    """P2: 课程库查重与规范检测 API。"""
+    # 准备测试课程：添加两门名称相似或重复的课程
+    api["client"].post(
+        "/base/courses",
+        json={"name": "高级大学英语", "code": "ENG-901", "category": "公共基础", "nature": "必修", "is_public": True},
+        headers=admin_h,
+    )
+    api["client"].post(
+        "/base/courses",
+        json={"name": "高级大学英语拓展", "code": "ENG-902", "category": "公共基础", "nature": "选修", "is_public": True},
+        headers=admin_h,
+    )
+
+    res = api["client"].get("/base/courses/audit", headers=lead_h)
+    assert res.status_code == 200
+    data = res.json()
+    assert "duplicate_codes" in data
+    assert "duplicate_names" in data
+    assert "similar_names" in data
+    assert "total_courses" in data
+    assert data["total_courses"] >= 2
+    # 相似课程应当被检出（高级大学英语 vs 高级大学英语拓展）
+    similars = data["similar_names"]
+    has_pair = any(
+        ("高级大学英语" in s["name_a"] and "高级大学英语拓展" in s["name_b"]) or
+        ("高级大学英语拓展" in s["name_a"] and "高级大学英语" in s["name_b"])
+        for s in similars
+    )
+    assert has_pair, f"应检测到相似课程: {similars}"
+

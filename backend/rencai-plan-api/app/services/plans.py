@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from .. import chapters as ch
 from ..enums import Category, PlanStatus, Role
 from ..models import (
+    AuditLog,
     Course,
     Plan,
     PlanChange,
@@ -804,3 +805,88 @@ def plan_out(plan: Plan, *, detail: bool = False) -> dict[str, Any]:
     ]
     data["summary"] = summary_dict(plan)
     return data
+
+
+def log_audit(
+    db: Session,
+    user: User | None,
+    action: str,
+    detail: str = "",
+    plan_id: int | None = None,
+) -> AuditLog:
+    user_id = user.id if user else None
+    user_name = user.name if user else "系统"
+    entry = AuditLog(
+        plan_id=plan_id,
+        user_id=user_id,
+        user_name=user_name,
+        action=action,
+        detail=detail,
+    )
+    db.add(entry)
+    db.flush()
+    return entry
+
+
+def list_audit_logs(db: Session, plan_id: int) -> list[AuditLog]:
+    return list(
+        db.scalars(
+            select(AuditLog)
+            .where(AuditLog.plan_id == plan_id)
+            .order_by(AuditLog.id.desc())
+        ).all()
+    )
+
+
+def batch_action(
+    db: Session,
+    user: User,
+    plan_ids: list[int],
+    action: str,
+    comment: str = "",
+) -> dict[str, Any]:
+    if action not in ("publish", "return"):
+        raise BusinessError(f"不支持的批量操作: {action}")
+
+    success_count = 0
+    failed_count = 0
+    results = []
+
+    for pid in plan_ids:
+        plan = db.get(Plan, pid)
+        if plan is None:
+            failed_count += 1
+            results.append({"plan_id": pid, "success": False, "message": "方案不存在"})
+            continue
+
+        # 权限校验：二级学院只能操作本学院的方案，教务处可操作全部
+        if user.role == Role.COLLEGE:
+            if not plan.major or not plan.major.group or plan.major.group.college_id != user.college_id:
+                failed_count += 1
+                results.append({"plan_id": pid, "success": False, "message": "无权操作其他学院方案"})
+                continue
+        elif user.role == Role.MAJOR:
+            failed_count += 1
+            results.append({"plan_id": pid, "success": False, "message": "专业负责人无审批权限"})
+            continue
+
+        try:
+            if action == "publish":
+                publish(db, plan)
+                log_audit(db, user, "批量发布", "审核通过并正式发布", plan_id=plan.id)
+            elif action == "return":
+                return_plan(db, plan, comment or "批量审核退回")
+                log_audit(db, user, "批量退回", f"审核退回意见: {comment or '批量审核退回'}", plan_id=plan.id)
+            success_count += 1
+            results.append({"plan_id": pid, "success": True, "message": "操作成功"})
+        except BusinessError as exc:
+            failed_count += 1
+            results.append({"plan_id": pid, "success": False, "message": str(exc)})
+
+    db.flush()
+    return {
+        "success_count": success_count,
+        "failed_count": failed_count,
+        "results": results,
+    }
+

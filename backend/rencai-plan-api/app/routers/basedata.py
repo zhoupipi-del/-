@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from .. import permissions as perm
 from ..deps import CurrentUser, Db, RequireAdmin
 from ..enums import Category, Nature, Role
+from ..schemas import CourseAuditOut
 from ..models import (
     Certificate,
     College,
@@ -404,6 +405,81 @@ def list_courses(
         needle = keyword.strip()
         rows = [c for c in rows if needle in c.name or needle in (c.code or "")]
     return [_course_out(c) for c in rows]
+
+
+@router.get("/courses/audit", response_model=CourseAuditOut, summary="课程库查重与体检")
+def audit_courses(db: Db, user: CurrentUser) -> dict[str, Any]:
+    """检查课程库中重复的编码、完全相同的名称以及相似度高的疑似重复课程。"""
+    import difflib
+    from collections import defaultdict
+
+    all_courses = list(db.scalars(select(Course).order_by(Course.id)).all())
+
+    # 1. 编码查重
+    by_code = defaultdict(list)
+    for c in all_courses:
+        code = (c.code or "").strip()
+        if code:
+            by_code[code].append(c)
+
+    duplicate_codes = []
+    for code, courses in by_code.items():
+        if len(courses) > 1:
+            duplicate_codes.append({
+                "key": code,
+                "count": len(courses),
+                "course_ids": [c.id for c in courses],
+                "course_names": [c.name for c in courses],
+                "details": [_course_out(c) for c in courses],
+            })
+
+    # 2. 名称查重
+    by_name = defaultdict(list)
+    for c in all_courses:
+        norm_name = c.name.strip().lower()
+        if norm_name:
+            by_name[norm_name].append(c)
+
+    duplicate_names = []
+    for name, courses in by_name.items():
+        if len(courses) > 1:
+            duplicate_names.append({
+                "key": name,
+                "count": len(courses),
+                "course_ids": [c.id for c in courses],
+                "course_names": [c.name for c in courses],
+                "details": [_course_out(c) for c in courses],
+            })
+
+    # 3. 相似名称检测
+    similar_names = []
+    names = list(by_name.keys())
+    for i in range(len(names)):
+        for j in range(i + 1, min(len(names), i + 50)):
+            n1 = names[i]
+            n2 = names[j]
+            ratio = difflib.SequenceMatcher(None, n1.replace(" ", ""), n2.replace(" ", "")).ratio()
+            if ratio >= 0.8 and ratio < 1.0:
+                c1 = by_name[n1][0]
+                c2 = by_name[n2][0]
+                similar_names.append({
+                    "name_a": c1.name,
+                    "id_a": c1.id,
+                    "code_a": c1.code,
+                    "name_b": c2.name,
+                    "id_b": c2.id,
+                    "code_b": c2.code,
+                    "similarity": round(ratio, 2),
+                    "reason": "名称高度相似，可能为重复录入或同课异名",
+                })
+
+    return {
+        "total_courses": len(all_courses),
+        "duplicate_codes": duplicate_codes,
+        "duplicate_names": duplicate_names,
+        "similar_names": similar_names[:30],
+    }
+
 
 
 @router.post("/courses", status_code=201, summary="新增课程")
