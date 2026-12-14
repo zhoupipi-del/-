@@ -415,3 +415,57 @@ export type CourseAuditOut = {
   }[];
 };
 
+export type PlanAnnotation = {
+  id: number;
+  plan_id: number;
+  user_id: number | null;
+  user_name: string;
+  user_role: string;
+  section: string;
+  quote: string;
+  content: string;
+  status: "open" | "resolved" | "rejected";
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+};
+
+export type ObeMatrixItem = {
+  indicator_id: number;
+  indicator_name: string;
+  indicator_type: string;
+  task: string;
+  courses: string[];
+  supported_credits: number;
+  supported_hours: number;
+  course_count: number;
+  status: "dangling" | "weak" | "good" | "strong";
+};
+
+export type ObeMatrixOut = {
+  total_indicators: number;
+  covered_indicators: number;
+  coverage_rate: number;
+  indicators: ObeMatrixItem[];
+  unmapped_courses: string[];
+  issues: {
+    level: "error" | "warn" | "info";
+    indicator: string;
+    message: string;
+    suggestion: string;
+  }[];
+};
+
+export type AiAssistIn = {
+  field: string;
+  course_name?: string;
+  prompt_extra?: string;
+};
+
+export type AiAssistOut = {
+  field: string;
+  content: string;
+  suggestions: string[];
+};
+
+

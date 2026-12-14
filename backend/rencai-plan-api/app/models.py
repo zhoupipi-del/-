@@ -254,6 +254,9 @@ class Plan(Base):
     audit_logs: Mapped[list["AuditLog"]] = relationship(
         back_populates="plan", cascade="all, delete-orphan", order_by="AuditLog.id.desc()"
     )
+    annotations: Mapped[list["PlanAnnotation"]] = relationship(
+        back_populates="plan", cascade="all, delete-orphan", order_by="PlanAnnotation.id.asc()"
+    )
 
     def chapter(self, key: str) -> str:
         return (self.chapters or {}).get(key, "") or ""
@@ -539,4 +542,26 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
 
     plan: Mapped[Plan | None] = relationship(back_populates="audit_logs")
+
+
+class PlanAnnotation(Base):
+    """专家在线论证与协同批注。"""
+
+    __tablename__ = "plan_annotation"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey("plan.id"), nullable=False, index=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"), nullable=True)
+    user_name: Mapped[str] = mapped_column(String(100), nullable=False, default="评审专家")
+    user_role: Mapped[str] = mapped_column(String(32), nullable=False, default="expert")
+    section: Mapped[str] = mapped_column(String(64), nullable=False, default="general")
+    quote: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="open")  # open, resolved, rejected
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolved_by: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    plan: Mapped[Plan] = relationship(back_populates="annotations")
+
 

@@ -1104,3 +1104,152 @@ def test_批量审批流转_发布与退回(api, lead_h, admin_h, monkeypatch):
     assert p3_data["return_comment"] == "批量退回整改"
 
 
+def test_obe支撑矩阵智能诊断(api, lead_h):
+    """验证 OBE 支撑矩阵智能诊断与双向映射。"""
+    pid = new_plan(api, lead_h, year="2026")
+
+    # 录入能力链
+    abilities = [
+        {
+            "post": "水环境监测员",
+            "task": "水质采样与分析",
+            "quality": "具备良好的生态环境保护意识",
+            "knowledge": "掌握水质常规监测指标分析原理",
+            "ability": "能够熟练操作分光光度计测定化学需氧量",
+            "spec": "分析能力",
+            "course_names": ["大学英语", "水质理化检验技术"],
+        },
+        {
+            "post": "大气监测员",
+            "task": "废气监测",
+            "quality": "严谨求实",
+            "knowledge": "废气监测标准",
+            "ability": "烟气采样操作规范",
+            "spec": "操作能力",
+            "course_names": [],  # 故意留空作为悬空断链指标
+        },
+    ]
+    save_res = api["client"].put(f"/plans/{pid}/abilities", json=abilities, headers=lead_h)
+    assert save_res.status_code == 200
+
+    # 诊断接口
+    diag_res = api["client"].get(f"/plans/{pid}/obe-matrix", headers=lead_h)
+    assert diag_res.status_code == 200
+    data = diag_res.json()
+    assert data["total_indicators"] == 2
+    assert data["covered_indicators"] == 1
+    assert data["coverage_rate"] == 0.5
+    # 验证检测到了悬空断链指标和问题项
+    assert any(iss["level"] == "error" for iss in data["issues"])
+    assert any("能够熟练操作分光光度计" in item["indicator_name"] for item in data["indicators"])
+
+
+def test_ai辅助编制(api, lead_h):
+    """验证 AI 辅助编制与推演接口（内建智能领域回退引擎）。"""
+    pid = new_plan(api, lead_h, year="2026")
+    res = api["client"].post(
+        f"/plans/{pid}/ai-assist",
+        json={"field": "goal", "prompt_extra": "突出新质生产力与数字化智能化赋能"},
+        headers=lead_h,
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["field"] == "goal"
+    assert len(data["content"]) > 30
+
+    res2 = api["client"].post(
+        f"/plans/{pid}/ai-assist",
+        json={"field": "spec_ability"},
+        headers=lead_h,
+    )
+    assert res2.status_code == 200
+    assert len(res2.json()["content"]) > 30
+
+
+def test_专家在线论证与协同批注crud(api, lead_h, admin_h):
+    """验证专家评审与协同批注的创建、列表、状态切换与删除。"""
+    pid = new_plan(api, lead_h, year="2026")
+
+    # 专业负责人提交批注
+    create_res = api["client"].post(
+        f"/plans/{pid}/annotations",
+        json={
+            "section": "第三章 培养目标",
+            "quote": "培养德智体美劳全面发展的高素质技术技能人才",
+            "content": "建议结合区域经济支柱产业特色，补充环保监测数字化方向的表述。",
+        },
+        headers=lead_h,
+    )
+    assert create_res.status_code == 201
+    ann = create_res.json()
+    ann_id = ann["id"]
+    assert ann["status"] == "open"
+    assert ann["user_name"] == "李灵"
+    assert ann["section"] == "第三章 培养目标"
+
+    # 管理员查看批注列表
+    list_res = api["client"].get(f"/plans/{pid}/annotations", headers=admin_h)
+    assert list_res.status_code == 200
+    items = list_res.json()
+    assert len(items) == 1
+    assert items[0]["id"] == ann_id
+
+    # 管理员标记为已解决
+    resolve_res = api["client"].patch(
+        f"/plans/{pid}/annotations/{ann_id}",
+        json={"status": "resolved"},
+        headers=admin_h,
+    )
+    assert resolve_res.status_code == 200
+    assert resolve_res.json()["status"] == "resolved"
+    assert resolve_res.json()["resolved_by"] == "周宁"
+
+    # 删除批注
+    del_res = api["client"].delete(f"/plans/{pid}/annotations/{ann_id}", headers=admin_h)
+    assert del_res.status_code == 200
+
+    # 验证已删除
+    empty_list = api["client"].get(f"/plans/{pid}/annotations", headers=admin_h).json()
+    assert len(empty_list) == 0
+
+
+def test_教务排课系统接口导出(api, lead_h):
+    """验证教务排课系统专用标准 CSV 导出格式与 UTF-8 BOM。"""
+    pid = new_plan(api, lead_h, year="2026")
+    add_c = api["client"].post(
+        f"/plans/{pid}/courses/from-library",
+        json={"course_id": api["english"].id},
+        headers=lead_h,
+    )
+    assert add_c.status_code == 201
+
+    res = api["client"].get(f"/plans/{pid}/export/jw", headers=lead_h)
+    assert res.status_code == 200
+    assert "text/csv" in res.headers["content-type"]
+    assert "attachment" in res.headers["content-disposition"]
+    content = res.content.decode("utf-8-sig")
+    assert "专业代码,专业名称,年级,课程代码,课程名称" in content
+    assert "PUB-05,大学英语" in content
+
+
+def test_对象存储抽象接口(tmp_path, monkeypatch):
+    """验证对象存储 LocalStorage 正常工作与通用抽象。"""
+    from app.storage import LocalStorage, S3CompatibleStorage, get_storage
+
+    store = LocalStorage()
+    test_data = b"hello obe and jw test content"
+    path = store.save(1, "test.txt", test_data)
+    assert store.get(path) == test_data
+    store.delete(path)
+
+    # 验证 S3CompatibleStorage 实例创建与配置
+    monkeypatch.setenv("S3_BUCKET_NAME", "my-test-bucket")
+    s3_store = S3CompatibleStorage()
+    assert s3_store.bucket == "my-test-bucket"
+
+    # 验证 get_storage 工厂默认返回 LocalStorage
+    monkeypatch.delenv("STORAGE_BACKEND", raising=False)
+    assert isinstance(get_storage(), LocalStorage)
+
+
+

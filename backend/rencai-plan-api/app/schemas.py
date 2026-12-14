@@ -336,5 +336,79 @@ class CourseAuditOut(BaseModel):
     similar_names: list[dict[str, Any]]
 
 
+# --------------------------------------------------------------------------
+# 专家评审批注
+# --------------------------------------------------------------------------
+
+
+class PlanAnnotationOut(BaseModel):
+    id: int
+    plan_id: int
+    user_id: int | None = None
+    user_name: str
+    user_role: str
+    section: str
+    quote: str = ""
+    content: str
+    status: str
+    created_at: datetime
+    resolved_at: datetime | None = None
+    resolved_by: str | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class PlanAnnotationCreateIn(BaseModel):
+    section: str = "general"
+    quote: str = ""
+    content: str = Field(min_length=1)
+
+
+class PlanAnnotationUpdateIn(BaseModel):
+    status: str = Field(description="'open', 'resolved', or 'rejected'")
+
+
+# --------------------------------------------------------------------------
+# OBE 矩阵诊断
+# --------------------------------------------------------------------------
+
+
+class ObeMatrixItem(BaseModel):
+    indicator_id: int
+    indicator_name: str
+    indicator_type: str
+    task: str
+    courses: list[str]
+    supported_credits: float
+    supported_hours: int
+    course_count: int
+    status: str  # dangling, weak, good, strong
+
+
+class ObeMatrixOut(BaseModel):
+    total_indicators: int
+    covered_indicators: int
+    coverage_rate: float
+    indicators: list[ObeMatrixItem]
+    unmapped_courses: list[str]
+    issues: list[dict[str, Any]]
+
+
+# --------------------------------------------------------------------------
+# AI 智能生成与辅助
+# --------------------------------------------------------------------------
+
+
+class AiAssistIn(BaseModel):
+    field: str = Field(description="'goal', 'quality', 'knowledge', 'ability', 'curriculum', 'course_desc'")
+    course_name: str | None = None
+    prompt_extra: str = ""
+
+
+class AiAssistOut(BaseModel):
+    field: str
+    content: str
+    suggestions: list[str] = []
+
 
 PlanDetailOut.model_rebuild()

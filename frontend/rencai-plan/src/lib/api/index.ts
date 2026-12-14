@@ -14,6 +14,7 @@ import type {
   LibraryCourse,
   MarkLegend,
   Plan,
+  PlanAnnotation,
   PlanCert,
   PlanCourse,
   PlanDetail,
@@ -22,6 +23,9 @@ import type {
   PlanFile,
   RuleConfig,
   RuleSpec,
+  ObeMatrixOut,
+  AiAssistIn,
+  AiAssistOut,
   User,
 } from "./types";
 
@@ -119,6 +123,22 @@ export const plans = {
     download(`/plans/${id}/export`, undefined, label),
   exportBatch: (params?: { grade_year?: string; college_id?: number; status?: string }) =>
     download("/plans/export/batch", params, "人才培养方案.zip"),
+  exportJw: (id: number, filename = "教务排课导入表.csv") =>
+    download(`/plans/${id}/export/jw`, undefined, filename),
+
+  obeMatrix: (id: number) =>
+    api.get<ObeMatrixOut>(`/plans/${id}/obe-matrix`),
+  aiAssist: (id: number, data: AiAssistIn) =>
+    api.post<AiAssistOut>(`/plans/${id}/ai-assist`, data),
+
+  annotations: (id: number) =>
+    api.get<PlanAnnotation[]>(`/plans/${id}/annotations`),
+  createAnnotation: (id: number, data: { section?: string; quote?: string; content: string }) =>
+    api.post<PlanAnnotation>(`/plans/${id}/annotations`, data),
+  updateAnnotation: (id: number, annId: number, status: "open" | "resolved" | "rejected") =>
+    api.patch<PlanAnnotation>(`/plans/${id}/annotations/${annId}`, { status }),
+  deleteAnnotation: (id: number, annId: number) =>
+    api.del(`/plans/${id}/annotations/${annId}`),
 
   importPreview: (id: number, file: File) => {
     const form = new FormData();

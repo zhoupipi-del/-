@@ -8,9 +8,11 @@ from __future__ import annotations
 import os
 import re
 import secrets
+from abc import ABC, abstractmethod
 from pathlib import Path
 
 UPLOAD_ROOT = Path(os.getenv("UPLOAD_ROOT", "./uploads")).resolve()
+STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local").lower()
 
 #: 单个材料的上限。nginx 那层也配了 client_max_body_size，但不能指望它——
 #: 后端被直连时（内网调试、换网关）没人拦，整个文件会先读进内存。
@@ -78,3 +80,95 @@ def save_upload(plan_id: int, filename: str, payload: bytes) -> Path:
     target = folder / f"{secrets.token_hex(4)}-{safe_name(filename)}"
     target.write_bytes(payload)
     return target
+
+
+class BaseStorage(ABC):
+    """通用对象存储接口基类，便于后续无缝切 MinIO / S3 / OSS / 本地存储。"""
+
+    @abstractmethod
+    def save(self, plan_id: int, filename: str, payload: bytes) -> str:
+        pass
+
+    @abstractmethod
+    def get(self, storage_path: str) -> bytes:
+        pass
+
+    @abstractmethod
+    def delete(self, storage_path: str) -> None:
+        pass
+
+
+class LocalStorage(BaseStorage):
+    def save(self, plan_id: int, filename: str, payload: bytes) -> str:
+        return str(save_upload(plan_id, filename, payload))
+
+    def get(self, storage_path: str) -> bytes:
+        return resolve_stored(storage_path).read_bytes()
+
+    def delete(self, storage_path: str) -> None:
+        delete_stored(storage_path)
+
+
+class S3CompatibleStorage(BaseStorage):
+    """S3 / MinIO / 阿里云OSS 兼容适配器。"""
+
+    def __init__(self) -> None:
+        self.endpoint = os.getenv("S3_ENDPOINT_URL")
+        self.bucket = os.getenv("S3_BUCKET_NAME", "rencai-plan")
+        self.access_key = os.getenv("S3_ACCESS_KEY", "")
+        self.secret_key = os.getenv("S3_SECRET_KEY", "")
+
+    def save(self, plan_id: int, filename: str, payload: bytes) -> str:
+        # 如配置了 boto3/MinIO 则直传 S3，否则降级回本地落盘
+        try:
+            import boto3  # type: ignore
+            s3 = boto3.client(
+                "s3",
+                endpoint_url=self.endpoint,
+                aws_access_key_id=self.access_key,
+                aws_secret_access_key=self.secret_key,
+            )
+            key = f"plans/{plan_id}/{secrets.token_hex(4)}-{safe_name(filename)}"
+            s3.put_object(Bucket=self.bucket, Key=key, Body=payload)
+            return f"s3://{self.bucket}/{key}"
+        except Exception:
+            return str(save_upload(plan_id, filename, payload))
+
+    def get(self, storage_path: str) -> bytes:
+        if storage_path.startswith("s3://"):
+            import boto3
+            s3 = boto3.client(
+                "s3",
+                endpoint_url=self.endpoint,
+                aws_access_key_id=self.access_key,
+                aws_secret_access_key=self.secret_key,
+            )
+            parts = storage_path[5:].split("/", 1)
+            bucket, key = parts[0], parts[1]
+            obj = s3.get_object(Bucket=bucket, Key=key)
+            return obj["Body"].read()
+        return resolve_stored(storage_path).read_bytes()
+
+    def delete(self, storage_path: str) -> None:
+        if storage_path.startswith("s3://"):
+            try:
+                import boto3
+                s3 = boto3.client(
+                    "s3",
+                    endpoint_url=self.endpoint,
+                    aws_access_key_id=self.access_key,
+                    aws_secret_access_key=self.secret_key,
+                )
+                parts = storage_path[5:].split("/", 1)
+                s3.delete_object(Bucket=parts[0], Key=parts[1])
+                return
+            except Exception:
+                pass
+        delete_stored(storage_path)
+
+
+def get_storage() -> BaseStorage:
+    if STORAGE_BACKEND in ("s3", "minio", "oss"):
+        return S3CompatibleStorage()
+    return LocalStorage()
+

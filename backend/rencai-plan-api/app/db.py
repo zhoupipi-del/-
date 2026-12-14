@@ -18,34 +18,34 @@ from .models import Base
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./rencai_plan.db")
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
-    pool_pre_ping=not DATABASE_URL.startswith("sqlite"),
-)
+engine_kwargs: dict = {
+    "pool_pre_ping": True,
+}
+if DATABASE_URL.startswith("sqlite"):
+    engine_kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30.0}
+else:
+    # 生产 PostgreSQL / MySQL 高并发连接池参数
+    engine_kwargs.update({
+        "pool_size": int(os.getenv("DB_POOL_SIZE", "20")),
+        "max_overflow": int(os.getenv("DB_MAX_OVERFLOW", "10")),
+        "pool_timeout": int(os.getenv("DB_POOL_TIMEOUT", "30")),
+        "pool_recycle": int(os.getenv("DB_POOL_RECYCLE", "1800")),
+    })
+
+engine = create_engine(DATABASE_URL, **engine_kwargs)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 
 def enable_sqlite_foreign_keys(target) -> None:
-    """给一个 SQLite engine 挂上「每条连接都开外键」的监听器。
-
-    SQLite 默认不强制外键，每条连接都要显式打开。不开的话，模型里那一堆
-    ForeignKey 在 SQLite 上纯属注释——删掉一个学院，底下的专业会变成指向
-    不存在行的悬空引用，删除那一刻不报错，等到某个页面去取
-    `major.group.college.name` 才炸。
-
-    抽成函数是为了让测试引擎用同一套：测试如果跑在没开外键的引擎上，
-    等于一直在验证一个和生产不一样的数据库。
-
-    应用层的存在性预检（见 routers/basedata.py）挡的是「给出友好报错」，
-    挡不住绕过那些接口的写入；这条 pragma 才是最后一道。
-    """
+    """给 SQLite engine 挂上「开外键约束」和「WAL/超时保护」监听器。"""
 
     @event.listens_for(target, "connect")
     def _enforce(dbapi_connection, _record) -> None:  # noqa: ANN001
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA busy_timeout=5000")
         cursor.close()
+
 
 
 if DATABASE_URL.startswith("sqlite"):

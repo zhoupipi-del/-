@@ -16,12 +16,18 @@ from ..rules import blocking, check_plan
 from ..schemas import (
     AbilityIn,
     AddLibraryCourseIn,
+    AiAssistIn,
+    AiAssistOut,
     AuditLogOut,
     BatchActionIn,
     BatchActionOut,
     ChaptersIn,
     CheckOut,
     IssueOut,
+    ObeMatrixOut,
+    PlanAnnotationCreateIn,
+    PlanAnnotationOut,
+    PlanAnnotationUpdateIn,
     PlanCertIn,
     PlanCloneIn,
     PlanCourseIn,
@@ -647,3 +653,111 @@ def confirm_change(plan: PlanForRead, db: Db, user: RequireAdmin) -> dict[str, A
         raise _business(exc, status.HTTP_422_UNPROCESSABLE_CONTENT) from exc
     db.commit()
     return svc.plan_out(plan)
+
+
+# --------------------------------------------------------------------------
+# OBE 矩阵智能诊断
+# --------------------------------------------------------------------------
+
+
+@router.get("/{plan_id}/obe-matrix", response_model=ObeMatrixOut, summary="OBE 支撑矩阵诊断")
+def get_obe_matrix(plan: PlanForRead) -> dict[str, Any]:
+    return svc.diagnose_obe_matrix(plan)
+
+
+# --------------------------------------------------------------------------
+# AI 辅助方案与大纲编写
+# --------------------------------------------------------------------------
+
+
+@router.post("/{plan_id}/ai-assist", response_model=AiAssistOut, summary="AI 辅助生成培养方案文本与大纲")
+def get_ai_assist(
+    payload: AiAssistIn, plan: PlanForRead, user: CurrentUser
+) -> dict[str, Any]:
+    return svc.generate_ai_assist(
+        plan,
+        field=payload.field,
+        course_name=payload.course_name,
+        prompt_extra=payload.prompt_extra,
+    )
+
+
+# --------------------------------------------------------------------------
+# 专家协同评审批注
+# --------------------------------------------------------------------------
+
+
+@router.get("/{plan_id}/annotations", response_model=list[PlanAnnotationOut], summary="获取评审批注列表")
+def list_annotations(plan: PlanForRead, db: Db) -> list[Any]:
+    return svc.list_annotations(db, plan.id)
+
+
+@router.post("/{plan_id}/annotations", response_model=PlanAnnotationOut, status_code=201, summary="新增评审批注")
+def create_annotation(
+    payload: PlanAnnotationCreateIn,
+    plan: PlanForRead,
+    db: Db,
+    user: CurrentUser,
+) -> Any:
+    ann = svc.create_annotation(
+        db,
+        plan_id=plan.id,
+        user=user,
+        section=payload.section,
+        quote=payload.quote,
+        content=payload.content,
+    )
+    db.commit()
+    return ann
+
+
+@router.patch("/{plan_id}/annotations/{annotation_id}", response_model=PlanAnnotationOut, summary="更新批注状态（处理/采纳/关闭）")
+def update_annotation(
+    annotation_id: int,
+    payload: PlanAnnotationUpdateIn,
+    plan: PlanForRead,
+    db: Db,
+    user: CurrentUser,
+) -> Any:
+    try:
+        ann = svc.update_annotation_status(db, annotation_id, payload.status, user)
+    except svc.BusinessError as exc:
+        raise _business(exc) from exc
+    db.commit()
+    return ann
+
+
+@router.delete("/{plan_id}/annotations/{annotation_id}", summary="删除批注")
+def delete_annotation(
+    annotation_id: int,
+    plan: PlanForRead,
+    db: Db,
+    user: CurrentUser,
+) -> dict[str, bool]:
+    try:
+        svc.delete_annotation(db, annotation_id, user)
+    except svc.BusinessError as exc:
+        raise _business(exc) from exc
+    db.commit()
+    return {"ok": True}
+
+
+# --------------------------------------------------------------------------
+# 教务排课系统接口导出适配器
+# --------------------------------------------------------------------------
+
+
+@router.get("/{plan_id}/export/jw", summary="导出教务排课接口规范 CSV")
+def export_jw(plan: PlanForRead) -> Response:
+    content = svc.export_jw_schedule_csv(plan)
+    major_name = plan.major.name if plan.major else "方案"
+    filename = f"{plan.grade_year}级_{major_name}_教务排课导入表.csv"
+    quoted = quote(filename)
+    return Response(
+        content=content,
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quoted}",
+        },
+    )
+

@@ -11,7 +11,7 @@ import { BaseData } from "./base-data";
 import { RulesPage } from "./rules-page";
 
 type View = "board" | "plans" | "base" | "rules" | "editor";
-export type EditorTab = "chapters" | "ability" | "table" | "desc" | "files" | "check" | "change";
+export type EditorTab = "chapters" | "ability" | "table" | "desc" | "files" | "check" | "change" | "obe";
 
 export function Studio() {
   const { user, loading } = useAuth();

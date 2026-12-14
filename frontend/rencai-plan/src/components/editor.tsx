@@ -3,7 +3,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { toast } from "sonner";
 import { STATUS_LABEL, plans as planApi, type Issue, type PlanDetail } from "@/lib/api";
 import { can, useAuth } from "@/lib/auth";
-import { keys, useApiMutation, usePlan } from "@/lib/queries";
+import { keys, useAnnotations, useApiMutation, usePlan } from "@/lib/queries";
 import { Badge, Button, Field, Modal, Panel, areaClass } from "./ui";
 import type { EditorTab } from "./studio";
 import { Abilities } from "./editor/abilities";
@@ -14,10 +14,13 @@ import { Descriptions } from "./editor/descriptions";
 import { Materials } from "./editor/materials";
 import { SchedulePane } from "./editor/schedule-pane";
 import { AuditLogsDialog } from "./editor/audit-logs-dialog";
+import { ObeMatrixPane } from "./editor/obe-matrix-pane";
+import { AnnotationsDialog } from "./editor/annotations-dialog";
 
 const TABS: { id: EditorTab; label: string }[] = [
   { id: "chapters", label: "十个章节" },
   { id: "ability", label: "能力链" },
+  { id: "obe", label: "OBE矩阵" },
   { id: "table", label: "进程表" },
   { id: "desc", label: "课程描述" },
   { id: "files", label: "配套材料" },
@@ -38,8 +41,12 @@ export function Editor({
 }) {
   const { user } = useAuth();
   const { data: plan, isLoading } = usePlan(planId);
+  const { data: annotations = [] } = useAnnotations(planId);
   const [issues, setIssues] = useState<Issue[] | null>(null);
   const [showLogs, setShowLogs] = useState(false);
+  const [showAnnotations, setShowAnnotations] = useState(false);
+
+  const openAnnotationsCount = annotations.filter((a) => a.status === "open").length;
 
   const check = useApiMutation(() => planApi.check(planId), {
     invalidate: [keys.plan(planId), keys.board()],
@@ -55,6 +62,11 @@ export function Editor({
 
   const exportWord = useApiMutation(
     () => planApi.exportWord(planId, `${plan?.major_name ?? "方案"}.docx`),
+    { success: (name) => `已下载 ${name}` },
+  );
+
+  const exportJw = useApiMutation(
+    () => planApi.exportJw(planId, `${plan?.major_name ?? "方案"}_教务排课导入表.csv`),
     { success: (name) => `已下载 ${name}` },
   );
 
@@ -89,6 +101,26 @@ export function Editor({
             onClick={() => exportWord.mutate(undefined)}
           >
             导出 Word
+          </Button>
+          <Button
+            tone="quiet"
+            disabled={exportJw.isPending}
+            onClick={() => exportJw.mutate(undefined)}
+            title="导出正方/青果/强智等教务系统排课专用标准CSV"
+          >
+            导出排课表
+          </Button>
+          <Button
+            tone="quiet"
+            onClick={() => setShowAnnotations(true)}
+            className="relative"
+          >
+            专家批注
+            {openAnnotationsCount > 0 ? (
+              <span className="ml-1 rounded-full bg-warn px-1.5 py-0.2 text-[10px] font-bold text-surface">
+                {openAnnotationsCount}
+              </span>
+            ) : null}
           </Button>
           <Button tone="quiet" onClick={() => setShowLogs(true)}>
             操作日志
@@ -127,6 +159,9 @@ export function Editor({
         <Tabs.Content value="ability" className="pt-4">
           <Abilities plan={plan} editable={editable} />
         </Tabs.Content>
+        <Tabs.Content value="obe" className="pt-4">
+          <ObeMatrixPane plan={plan} editable={editable} />
+        </Tabs.Content>
         <Tabs.Content value="table" className="pt-4">
           <SchedulePane plan={plan} editable={editable} issues={issues} />
         </Tabs.Content>
@@ -154,6 +189,13 @@ export function Editor({
         planId={planId}
         planName={plan.major_name ?? undefined}
         onClose={() => setShowLogs(false)}
+      />
+
+      <AnnotationsDialog
+        open={showAnnotations}
+        planId={planId}
+        planName={plan.major_name ?? undefined}
+        onClose={() => setShowAnnotations(false)}
       />
     </div>
   );

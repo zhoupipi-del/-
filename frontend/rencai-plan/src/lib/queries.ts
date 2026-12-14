@@ -24,6 +24,8 @@ export const keys = {
   school: () => ["school"] as const,
   templates: () => ["templates"] as const,
   marks: () => ["marks"] as const,
+  obeMatrix: (id: number) => ["obe-matrix", id] as const,
+  annotations: (id: number) => ["annotations", id] as const,
 };
 
 /** 统一把后端的报错弹出来，省得每处 mutation 都写一遍 catch。 */
@@ -110,3 +112,17 @@ export const useTemplates = () =>
 
 export const useMarks = () =>
   useQuery({ queryKey: keys.marks(), queryFn: meta.marks, staleTime: Infinity });
+
+export const useObeMatrix = (id: number | null) =>
+  useQuery({
+    queryKey: keys.obeMatrix(id ?? 0),
+    queryFn: () => plans.obeMatrix(id as number),
+    enabled: id !== null,
+  });
+
+export const useAnnotations = (id: number | null) =>
+  useQuery({
+    queryKey: keys.annotations(id ?? 0),
+    queryFn: () => plans.annotations(id as number),
+    enabled: id !== null,
+  });
